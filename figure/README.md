@@ -35,13 +35,15 @@ The modules:
   Eyes follow cued head
   turns gently. `FigureModelToon` gives it a
   cel-shaded look on its own textures.
-- `figure_stage` retains the model and renders it to a transparent pixel
-  buffer with a fixed orthographic camera. It accepts the bundled VRM
+- `figure_stage` retains the model and renders it with a fixed orthographic
+  camera. Native playback through `FigureStagePaintImage` keeps each frame in
+  a session-owned GPU image for the normal Image widget, without a CPU pixel
+  buffer or per-frame readback and upload. It accepts the bundled VRM
   bytes and shares the same camera geometry with the preview. It skips
   hidden outfits and poses eligible surfaces on the GPU, retaining CPU
   vertices for foot contacts, wrap clearances and cloth corrections. A failed
   GPU frame reposes those skins on the CPU before the CPU renderer draws.
-  For live playback, `FigureStageSubmit` queues one frame and
+  For hosts that need CPU pixels, `FigureStageSubmit` queues one frame and
   `FigureStagePoll` publishes it only when ready, without waiting for a GPU
   fence. `FigureStageCancel` discards it on a seek or size change; synchronous
   rendering also cancels pending work. Request IDs increase for the stage's

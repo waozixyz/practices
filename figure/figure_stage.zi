@@ -12,6 +12,9 @@ Raster :: #import "std/image";
 #if OS == .LINUX || OS == .ANDROID || OS == .WEB {
     GPU :: #import "kryon/scene_gpu";
 }
+#if OS == .LINUX || OS == .ANDROID {
+    #import "kryon/session"
+}
 
 FigureStage :: struct {
     scene: Scene
@@ -152,7 +155,8 @@ FigureStageSubmit :: (stage: *FigureStage, joints: *FigureJoints, center: Vector
 
 #scope_file
 FigureStagePrepare :: (stage: *FigureStage, joints: *FigureJoints,
-    camera: SceneCamera, width: s32, height: s32, seconds: float64) -> bool {
+    camera: SceneCamera, width: s32, height: s32, seconds: float64,
+    prepare_pixels: bool = true) -> bool {
     if width <= 0 || height <= 0 {
         return false
     }
@@ -166,7 +170,8 @@ FigureStagePrepare :: (stage: *FigureStage, joints: *FigureJoints,
     yaw := Atan2(toward.x, toward.z)
     light := FigureRotate(FigureAxisAngle(.{0.0, 1.0, 0.0}, yaw), .{-0.45, 0.75, 0.55})
     FigureModelLight(*stage.model, light, toward)
-    if stage.pixels.width != width || stage.pixels.height != height {
+    if prepare_pixels && (stage.pixels.width != width || stage.pixels.height != height ||
+        stage.pixels.pixels.count != cast(s64)width * height * 4) {
         if !VecResize(stage.pixels.pixels, cast(s64)width * height * 4) {
             return false
         }
@@ -197,4 +202,21 @@ FigureStagePaint :: (stage: *FigureStage, joints: *FigureJoints, center: Vector3
     camera := FigureCamera(center, yaw, pitch, span, cast(float64)width / cast(float64)height)
     placed := FigureCameraPlaced(camera, offset, pivot, roll)
     return FigureStageRender(stage, joints, placed, width, height, seconds)
+}
+
+#if OS == .LINUX || OS == .ANDROID {
+// The normal Image widget receives a session-owned GPU image. Pose and
+// lighting remain identical; playback never prepares a CPU pixel buffer.
+FigureStagePaintImage :: (stage: *FigureStage, joints: *FigureJoints, center: Vector3,
+    yaw: float64, pitch: float64, span: float64, width: s32, height: s32, seconds: float64,
+    offset: Vector3, pivot: Vector3, roll: float64, session: Session, image: Texture2D,
+    tone: GPU.SceneGpuImageTone) -> GPU.SceneGpuImageFrame {
+    FigureStageCancel(stage)
+    camera := FigureCamera(center, yaw, pitch, span, cast(float64)width / cast(float64)height)
+    placed := FigureCameraPlaced(camera, offset, pivot, roll)
+    if !FigureStagePrepare(stage, joints, placed, width, height, seconds, false) {
+        return .{}
+    }
+    return GPU.SceneGpuRenderImage(*stage.gpu, *stage.scene, placed, session, image, width, height, tone)
+}
 }
