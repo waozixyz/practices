@@ -12,7 +12,7 @@ ref = "bbaac5e493973e616e90f1f7ac84dfeb32134194"
 
 [dependencies.kryon]
 git = "https://git.waozi.xyz/kryonlabs/kryon.git"
-ref = "f2156efb5b62e55e8514e235d60841088c7049b1"
+ref = "b5f4ddc176f771f3b50cf9fe5da0419c39e3233a"
 
 [exports]
 figure_math = "figure/figure_math.zi"

@@ -12,7 +12,7 @@ Raster :: #import "std/image";
 #if OS == .LINUX || OS == .ANDROID || OS == .WEB {
     GPU :: #import "kryon/scene_gpu";
 }
-#if OS == .LINUX || OS == .ANDROID {
+#if OS == .LINUX || OS == .ANDROID || (OS == .WEB && #defined(KRYON_WEBGL2)) {
     #import "kryon/session"
 }
 
@@ -204,7 +204,7 @@ FigureStagePaint :: (stage: *FigureStage, joints: *FigureJoints, center: Vector3
     return FigureStageRender(stage, joints, placed, width, height, seconds)
 }
 
-#if OS == .LINUX || OS == .ANDROID {
+#if OS == .LINUX || OS == .ANDROID || (OS == .WEB && #defined(KRYON_WEBGL2)) {
 // The normal Image widget receives a session-owned GPU image. Pose and
 // lighting remain identical; playback never prepares a CPU pixel buffer.
 FigureStagePaintImage :: (stage: *FigureStage, joints: *FigureJoints, center: Vector3,
