@@ -1,5 +1,7 @@
 
 #import "types"
+#import "practice_state"
+#import "meditation_session_state"
 #import "patterns_types"
 #import "sun_salutation_rules"
 PRACTICE_BREATH_STEP :: 1
@@ -7,6 +9,8 @@ PRACTICE_MEDITATION_STEP :: 2
 PRACTICE_SALUTATION_STEP :: 3
 PRACTICE_PATTERNS_STEP :: 4
 PRACTICE_ROUTE :: 5
+// Full session policy returns effects for the host to perform.
+PRACTICE_MEDITATION_SESSION_STEP :: 16
 
 PracticeMessage :: struct {
     abi: s32
@@ -14,6 +18,9 @@ PracticeMessage :: struct {
     breathing: BreathSession
     salutation: SunSalutationPracticeState
     patterns: Patterns
+    meditation: MeditationPracticeState
+    meditation_clock: MeditationClock
+    meditation_events: MeditationSessionEvents
     remaining_seconds: s32
     remainder_ms: s32
     elapsed_ms: s32

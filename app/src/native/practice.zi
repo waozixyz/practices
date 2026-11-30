@@ -7,6 +7,7 @@
 #import "practice_types"
 #import "breath_timing"
 #import "meditation_timing"
+#import "meditation_session_state"
 #import "patterns_clock"
 
 #import "apps/node_types"
@@ -35,6 +36,11 @@ PracticeApply :: (message: PracticeMessage) -> PracticeMessage {
         message.screen == ScreenWorkout ||
         message.screen == ScreenResults || message.screen == ScreenPracticeConfig ||
         message.screen == ScreenManual
+        return message
+    }
+    if message.action == PRACTICE_MEDITATION_SESSION_STEP {
+        message.meditation_events = MeditationAdvanceSession(*message.meditation,
+            *message.meditation_clock, message.elapsed_ms, message.paused)
         return message
     }
     if message.paused {
