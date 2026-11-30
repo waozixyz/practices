@@ -1,0 +1,219 @@
+#import "types"
+#import "exercise_types"
+#import "meditation_timing"
+
+using ExerciseType;
+
+// Session and settings data belong to Practices. The embedding host keeps
+// audio resources, downloads and playback lifecycle outside this record.
+MeditationPracticeState :: struct {
+    duration_seconds: s32
+    remaining_seconds: s32
+    overtime_seconds: s32
+    frame_ticks: s32
+    complete_waiting: s32
+    duration_mode: s32
+    custom_minutes: s32
+    show_extend_controls: s32
+    overtime_enabled: s32
+    interval_bell_minutes: s32
+    music_track: s32
+    music_practice_mask: s32
+    music_practice_tracks: [EXERCISE_COUNT] s32
+}
+
+// Saved-session identifiers use a bounded UTF-8 path, including its NUL.
+PracticeResultPathCapacity :: 512
+
+SessionResult :: struct {
+    active: s32
+    activity: s32
+    primary_value: s32
+    secondary_value: s32
+    saved: s32
+    write_failed: s32
+    mood: s32
+    round_count: s32
+    round_values: [MaxRounds] s32
+    detail: [96] u8
+    path: [PracticeResultPathCapacity] u8
+    // PRACTICE_HABIT_OFFER_*: the first saved session offers its habit.
+    habit_offer: s32
+}
+
+MeditationConfiguredDuration :: (state: *MeditationPracticeState) -> s32 {
+    presets: [5]s32 = .[5 * 60, 15 * 60, 30 * 60, 60 * 60, 2 * 60 * 60]
+    if state == null {
+        return presets[1]
+    }
+    if state.duration_mode >= 0 && state.duration_mode < 5 {
+        return presets[state.duration_mode]
+    }
+    minutes := state.custom_minutes
+    if minutes < 1 {
+        minutes = 1
+    }
+    if minutes > 240 {
+        minutes = 240
+    }
+    return minutes * 60
+}
+
+MeditationResetSession :: (state: *MeditationPracticeState) {
+    if state == null {
+        return
+    }
+    state.duration_seconds = 0
+    state.remaining_seconds = 0
+    state.overtime_seconds = 0
+    state.frame_ticks = 0
+    state.complete_waiting = 0
+}
+
+MeditationStartSession :: (state: *MeditationPracticeState, seconds: s32) {
+    if state == null {
+        return
+    }
+    if seconds < 60 {
+        seconds = 60
+    }
+    MeditationResetSession(state)
+    state.duration_seconds = seconds
+    state.remaining_seconds = seconds
+}
+
+MeditationElapsedSeconds :: (state: *MeditationPracticeState) -> s32 {
+    if state == null {
+        return 0
+    }
+    elapsed := state.duration_seconds - state.remaining_seconds
+    if elapsed < 0 {
+        elapsed = 0
+    }
+    if elapsed > state.duration_seconds {
+        elapsed = state.duration_seconds
+    }
+    if state.overtime_seconds > 0 {
+        elapsed += state.overtime_seconds
+    }
+    return elapsed
+}
+
+MeditationExtendSession :: (state: *MeditationPracticeState, seconds: s32) {
+    if state == null || seconds <= 0 {
+        return
+    }
+    state.duration_seconds += state.overtime_seconds + seconds
+    state.remaining_seconds += seconds
+    state.overtime_seconds = 0
+    state.complete_waiting = 0
+    state.frame_ticks = 0
+}
+
+SessionResultCopyText :: (destination: []u8, source: *u8) {
+    if destination.count == 0 {
+        return
+    }
+    index: s32 = 0
+    limit := cast(s32)destination.count - 1
+    if source != null {
+        while index < limit && source[index] != 0 {
+            destination[index] = source[index]
+            index += 1
+        }
+    }
+    destination[index] = 0
+}
+
+// The host supplies persistence and linked-habit outcomes after constructing
+// this record; preparing the result itself has no storage or UI side effects.
+SessionResultPrepare :: (activity: s32, primary_value: s32, secondary_value: s32,
+    detail: *u8, round_values: *s32, round_count: s32, saved_path: *u8) -> SessionResult {
+    result: SessionResult
+    result.active = 1
+    result.activity = practice_clamp_id(activity)
+    result.primary_value = primary_value
+    result.secondary_value = secondary_value
+    SessionResultCopyText(result.detail[:], detail)
+    if round_values != null && round_count > 0 {
+        if round_count > MaxRounds {
+            round_count = MaxRounds
+        }
+        result.round_count = round_count
+        index: s32 = 0
+        while index < round_count {
+            result.round_values[index] = round_values[index]
+            index += 1
+        }
+    }
+    if saved_path != null && saved_path[0] != 0 {
+        result.saved = 1
+        SessionResultCopyText(result.path[:], saved_path)
+    }
+    return result
+}
+
+// Workout keeps four fields and two for each of up to 30 steps.
+PRACTICE_RESUME_FIELDS :: 64
+PRACTICE_RESUME_DEFINITION_BYTES :: 1024
+
+PracticeResumeState :: struct {
+    count: s32
+    values: [PRACTICE_RESUME_FIELDS]s32
+    definition_length: s32
+    definition: [PRACTICE_RESUME_DEFINITION_BYTES]u8
+}
+
+PracticeRecoveryDraft :: struct {
+    started_at: s64
+    activity: s32
+    topic: s32
+    count: s32
+    rounds: [MaxRounds]s32
+    resume: PracticeResumeState
+}
+
+MeditationRecovery :: struct {
+    duration: s32
+    remaining: s32
+    frames: s32
+    background_ms: s32
+    bell_minutes: s32
+    bell_index: s32
+    complete_waiting: s32
+    overtime_seconds: s32
+    overtime_enabled: s32
+}
+
+MeditationRecoveryDecode :: (draft: *PracticeRecoveryDraft, state: *MeditationRecovery) -> bool {
+    if draft.activity != EXERCISE_MEDITATION ||
+    (draft.resume.count != 7 && draft.resume.count != 9) ||
+    draft.resume.definition_length != 0 {
+        return false
+    }
+    v := draft.resume.values[:]
+    overtime_seconds: s32 = 0
+    overtime_enabled: s32 = 0
+    if draft.resume.count == 9 {
+        overtime_seconds = v[7]
+        overtime_enabled = v[8]
+    }
+    if v[0] < 60 || v[1] < 0 || v[1] > v[0] || v[2] < 0 || v[2] >= 60 ||
+    v[3] < 0 || v[3] >= 1000 || v[4] < 0 || v[4] > 30 || v[5] < 0 ||
+    v[6] < 0 || v[6] > 1 || overtime_seconds < 0 ||
+    overtime_enabled < 0 || overtime_enabled > 1 ||
+    (v[1] == 0) != (v[6] != 0) ||
+    (overtime_seconds > 0 && (v[6] == 0 || overtime_enabled == 0)) {
+        return false
+    }
+    elapsed := v[0] - v[1] + overtime_seconds
+    if elapsed != draft.rounds[0] ||
+    (v[4] == 0 && v[5] != 0) ||
+    (v[4] > 0 && v[5] > MeditationIntervalBellIndex(elapsed, v[4])) {
+        return false
+    }
+    state.* = MeditationRecovery.{v[0], v[1], v[2], v[3], v[4], v[5], v[6],
+        overtime_seconds, overtime_enabled}
+    return true
+}
+

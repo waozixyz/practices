@@ -30,6 +30,7 @@ figure_stage = "figure/figure_stage.zi"
 # Practice app modules and the records used by embedding hosts.
 practice_routes = "app/src/host/practice_routes.zi"
 practice_types = "app/src/host/practice_types.zi"
+practice_state = "app/src/native/practice_state.zi"
 practice_ui_types = "app/src/host/practice_ui_types.zi"
 astral_projection_rules = "app/src/native/astral_projection_rules.zi"
 astral_scene = "app/src/native/astral_scene.zi"
