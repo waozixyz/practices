@@ -1,0 +1,119 @@
+#import "practice_state"
+#import "meditation_timing"
+
+// Clock bookkeeping is per session; the embedding host supplies elapsed time.
+MeditationClock :: struct {
+    remainder_ms: s32
+    bell_index: s32
+}
+
+// The host performs audio and persistence after applying this session step.
+MeditationSessionEvents :: struct {
+    checkpoint: bool
+    checkpoint_boundary: bool
+    finish: bool
+    completion_bell: bool
+    interval_bell: bool
+    fade_music: bool
+}
+
+MeditationConsumeIntervalBell :: (state: *MeditationPracticeState,
+    clock: *MeditationClock) -> bool {
+    if state.interval_bell_minutes <= 0 ||
+    (state.complete_waiting != 0 && state.overtime_enabled == 0) {
+        return false
+    }
+    index := MeditationIntervalBellIndex(MeditationElapsedSeconds(state),
+        state.interval_bell_minutes)
+    if index <= clock.bell_index {
+        return false
+    }
+    clock.bell_index = index
+    return true
+}
+
+MeditationAdvanceSession :: (state: *MeditationPracticeState,
+    clock: *MeditationClock, elapsed_ms: s32, paused: bool) -> MeditationSessionEvents {
+    events: MeditationSessionEvents
+    if state == null || clock == null || elapsed_ms <= 0 {
+        return events
+    }
+    if paused || (state.complete_waiting != 0 && state.overtime_enabled == 0) {
+        clock.remainder_ms = 0
+        return events
+    }
+
+    previous_remaining := state.remaining_seconds
+    was_complete := state.complete_waiting != 0
+    step := AdvanceMeditationTime(ifx was_complete then 0 else previous_remaining,
+        clock.remainder_ms, elapsed_ms)
+    clock.remainder_ms = step.remainder_ms
+    events.checkpoint = true
+    if step.elapsed_seconds <= 0 {
+        return events
+    }
+
+    state.frame_ticks = 0
+    overtime_delta := MeditationOvertimeDelta(previous_remaining,
+        step.elapsed_seconds, was_complete, state.overtime_enabled != 0)
+    if was_complete {
+        if overtime_delta > 0 {
+            state.overtime_seconds += overtime_delta
+            events.interval_bell = MeditationConsumeIntervalBell(state, clock)
+        }
+        return events
+    }
+
+    state.remaining_seconds = step.remaining_seconds
+    if !step.completed {
+        events.interval_bell = MeditationConsumeIntervalBell(state, clock)
+        return events
+    }
+
+    events.checkpoint_boundary = true
+    if state.overtime_enabled == 0 && state.show_extend_controls == 0 {
+        // The host saves the completed session before clearing its state.
+        events.finish = true
+        return events
+    }
+
+    state.remaining_seconds = 0
+    state.complete_waiting = 1
+    index := MeditationIntervalBellIndex(state.duration_seconds,
+        state.interval_bell_minutes)
+    if index > clock.bell_index {
+        clock.bell_index = index
+    }
+    events.fade_music = state.overtime_enabled == 0
+    events.completion_bell = true
+    if overtime_delta > 0 {
+        state.overtime_seconds += overtime_delta
+        events.interval_bell = MeditationConsumeIntervalBell(state, clock)
+    }
+    return events
+}
+
+MeditationResumeSession :: (state: *MeditationPracticeState,
+    clock: *MeditationClock, recovery: MeditationRecovery) {
+    if state == null || clock == null {
+        return
+    }
+    state.duration_seconds = recovery.duration
+    state.remaining_seconds = recovery.remaining
+    state.overtime_seconds = recovery.overtime_seconds
+    state.overtime_enabled = recovery.overtime_enabled
+    state.frame_ticks = recovery.frames
+    state.interval_bell_minutes = recovery.bell_minutes
+    state.complete_waiting = recovery.complete_waiting
+    clock.remainder_ms = recovery.background_ms
+    clock.bell_index = recovery.bell_index
+}
+
+MeditationCheckpointValues :: (state: MeditationPracticeState,
+    clock: MeditationClock) -> [9]s32 {
+    overtime_flag: s32 = ifx state.overtime_enabled != 0 then 1 else 0
+    values: [9]s32 = .[state.duration_seconds, state.remaining_seconds, state.frame_ticks,
+        clock.remainder_ms, state.interval_bell_minutes, clock.bell_index,
+        state.complete_waiting, state.overtime_seconds, overtime_flag]
+    return values
+}
