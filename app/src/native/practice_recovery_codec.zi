@@ -1,0 +1,177 @@
+#import "practice_state"
+#import "types"
+#import "std/json_scan"
+#import "std/byte_text_linux"
+#import "std/number_text"
+
+// The durable checkpoint format belongs to Practices; the host supplies bytes.
+PracticeDraftNumber :: (json: string, at: s32, maximum: s64) -> s64 {
+    if at < 0 || at >= json.count || json[at] < #char "0" || json[at] > #char "9" {
+        return -1
+    }
+    number := ReadNumber(json, at)
+    if !number.valid || number.value < 0.0 || number.value > cast(float64)maximum ||
+    number.value != cast(float64)cast(s64)number.value {
+        return -1
+    }
+    return cast(s64)number.value
+}
+
+PracticeResumeHexNibble :: (byte: u8) -> s32 {
+    if byte >= #char "0" && byte <= #char "9" {
+        return cast(s32)byte - #char "0"
+    }
+    if byte >= #char "a" && byte <= #char "f" {
+        return cast(s32)byte - #char "a" + 10
+    }
+    return -1
+}
+
+PracticeResumeParse :: (json: string, at: s32, resume: *PracticeResumeState) -> bool {
+    if at < 0 || PracticeDraftNumber(json, FieldAt(json, at, "version"), 1) != 1 {
+        return false
+    }
+    values := FieldAt(json, at, "values")
+    count := ArrayCount(json, values)
+    if count <= 0 || count > PRACTICE_RESUME_FIELDS {
+        return false
+    }
+    for index: cast(s32)0..count - 1 {
+        value := PracticeDraftNumber(json, ElementAt(json, values, index), 2147483647)
+        if value < 0 {
+            return false
+        }
+        resume.values[index] = cast(s32)value
+    }
+    start := FieldAt(json, at, "definition")
+    if start < 0 || start >= json.count || json[start] != #char "\"" {
+        return false
+    }
+    end := ValueEnd(json, start, 0)
+    length := end - start - 2
+    if length < 0 || length % 2 != 0 || length / 2 > PRACTICE_RESUME_DEFINITION_BYTES {
+        return false
+    }
+    for index: cast(s32)0..length / 2 - 1 {
+        high := PracticeResumeHexNibble(json[start + index * 2 + 1])
+        low := PracticeResumeHexNibble(json[start + index * 2 + 2])
+        if high < 0 || low < 0 {
+            return false
+        }
+        resume.definition[index] = cast(u8)(high * 16 + low)
+    }
+    resume.definition_length = length / 2
+    resume.count = count
+    return true
+}
+
+PracticeDraftParse :: (json: string, draft: *PracticeRecoveryDraft) -> bool {
+    draft.* = PracticeRecoveryDraft.{}
+    end := ValueEnd(json, 0, 0)
+    if json.count > 65536 || end < 0 || Space(json, end) != json.count ||
+    PracticeDraftNumber(json, FieldAt(json, 0, "schema"), 1) != 1 {
+        return false
+    }
+    started := PracticeDraftNumber(json, FieldAt(json, 0, "started_at"), 4102444800)
+    activity := PracticeDraftNumber(json, FieldAt(json, 0, "activity"), 6)
+    topic := PracticeDraftNumber(json, FieldAt(json, 0, "topic"), 2147483647)
+    rounds := FieldAt(json, 0, "rounds")
+    count := ArrayCount(json, rounds)
+    if started <= 0 || activity < 0 || topic < 0 || count < 0 || count > MaxRounds {
+        return false
+    }
+    draft.started_at = started
+    draft.activity = cast(s32)activity
+    draft.topic = cast(s32)topic
+    draft.count = count
+    for index: cast(s32)0..count - 1 {
+        value := PracticeDraftNumber(json, ElementAt(json, rounds, index), 2147483647)
+        if value <= 0 {
+            return false
+        }
+        draft.rounds[index] = cast(s32)value
+    }
+    unused PracticeResumeParse(json, FieldAt(json, 0, "resume"), *draft.resume)
+    return true
+}
+
+PracticeDraftEncode :: (draft: PracticeRecoveryDraft, output: []u8) -> bool {
+    digits: [24]u8
+    if !PracticeDraftCopyText("{\"schema\":1,\"started_at\":", output) ||
+    !PracticeDraftAppendText(FormatInteger(draft.started_at, digits[:]), output) ||
+    !PracticeDraftAppendText(",\"activity\":", output) ||
+    !PracticeDraftAppendText(FormatInteger(draft.activity, digits[:]), output) ||
+    !PracticeDraftAppendText(",\"topic\":", output) ||
+    !PracticeDraftAppendText(FormatInteger(draft.topic, digits[:]), output) ||
+    !PracticeDraftAppendText(",\"rounds\":[", output) {
+        return false
+    }
+    for index: cast(s32)0..draft.count - 1 {
+        if index > 0 && !PracticeDraftAppendText(",", output) {
+            return false
+        }
+        if !PracticeDraftAppendText(FormatInteger(draft.rounds[index], digits[:]), output) {
+            return false
+        }
+    }
+    if draft.resume.count == 0 {
+        return PracticeDraftAppendText("]}", output)
+    }
+    if draft.resume.count < 0 || draft.resume.count > PRACTICE_RESUME_FIELDS ||
+    draft.resume.definition_length < 0 || draft.resume.definition_length > PRACTICE_RESUME_DEFINITION_BYTES ||
+    !PracticeDraftAppendText("],\"resume\":{\"version\":1,\"values\":[", output) {
+        return false
+    }
+    for index: cast(s32)0..draft.resume.count - 1 {
+        if (index > 0 && !PracticeDraftAppendText(",", output)) || draft.resume.values[index] < 0 ||
+        !PracticeDraftAppendText(FormatInteger(draft.resume.values[index], digits[:]), output) {
+            return false
+        }
+    }
+    encoded: [PRACTICE_RESUME_DEFINITION_BYTES * 2]u8
+    hex := "0123456789abcdef"
+    for index: cast(s32)0..draft.resume.definition_length - 1 {
+        byte := draft.resume.definition[index]
+        encoded[index * 2] = hex[byte / 16]
+        encoded[index * 2 + 1] = hex[byte % 16]
+    }
+    return PracticeDraftAppendText("],\"definition\":\"", output) &&
+        PracticeDraftAppendText(TextFromBytes(encoded[:draft.resume.definition_length * 2]), output) &&
+        PracticeDraftAppendText("\"}}", output)
+}
+
+PracticeDraftCopyText :: (value: string, output: []u8) -> bool {
+    length := cast(s32)value.count
+    if length >= cast(s32)output.count {
+        return false
+    }
+    index: s32 = 0
+    while index < length {
+        byte := value[index]
+        if byte == 0 {
+            return false
+        }
+        output[index] = byte
+        index += 1
+    }
+    output[length] = 0
+    return true
+}
+
+PracticeDraftAppendText :: (value: string, output: []u8) -> bool {
+    length: s32 = 0
+    while length < cast(s32)output.count && output[length] != 0 {
+        length += 1
+    }
+    index: s32 = 0
+    while index < cast(s32)value.count {
+        if length >= cast(s32)output.count - 1 {
+            return false
+        }
+        output[length] = value[index]
+        length += 1
+        index += 1
+    }
+    output[length] = 0
+    return true
+}
