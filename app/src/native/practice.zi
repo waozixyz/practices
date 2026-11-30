@@ -10,7 +10,7 @@
 #import "patterns_clock"
 
 #import "apps/node_types"
-#import "breath_types"
+#import "types"
 #import "sun_salutation_rules"
 #import "practice_home_view"
 #import "manual_view"

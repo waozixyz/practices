@@ -1,5 +1,5 @@
 
-#import "breath_types"
+#import "types"
 #import "patterns_types"
 #import "sun_salutation_rules"
 PRACTICE_BREATH_STEP :: 1

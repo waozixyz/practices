@@ -1,4 +1,4 @@
-#import "breath_types"
+#import "types"
 #import "breath_timing"
 
 // At the beginning, Back may leave the phase even while its fractional

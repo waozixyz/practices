@@ -1,5 +1,5 @@
 #import "practice_routes"
-#import "breath_types"
+#import "types"
 
 using BreathAnimation;
 
