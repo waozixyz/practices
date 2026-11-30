@@ -2,17 +2,21 @@
 # that place the figures in each practice stage (shared/figure/backdrops/).
 [package]
 name = "practices"
-module_roots = ["figure", "tests"]
+module_roots = ["figure", "tests", "app/src/native", "app/src/ui", "app/src/host", "app/src/native/meditation", "app/src/native/patterns", "app/src/native/sun_salutation", "app/src/native/tai_chi"]
 # Only for building this package's own tests; consumers declare their own.
 links = ["EGL", "GLESv2", "GLX", "X11", "z", "m", "pthread"]
 
 [toolchain]
 git = "https://git.waozi.xyz/ziranlang/ziran.git"
-ref = "f065682d0dd8def8cb411d1362694d7378f7c172"
+ref = "52aa406339da1e6d3c064d785f266dc87bdfd57d"
 
 [dependencies.kryon]
 git = "https://git.waozi.xyz/kryonlabs/kryon.git"
-ref = "55a24a22b03aec8afd4ab6d47d4114e2bc7b8a57"
+ref = "5a08a3141c72cc419c0a4ff87c878ffac077071e"
+
+[dependencies.apps]
+git = "https://git.waozi.xyz/waozi/apps.git"
+ref = "27a6d2fdda22ba4866fe8d6eee7a4eb808fc525c"
 
 [exports]
 figure_math = "figure/figure_math.zi"
@@ -22,3 +26,60 @@ figure_skin = "figure/figure_skin.zi"
 figure_finish = "figure/figure_finish.zi"
 figure_model = "figure/figure_model.zi"
 figure_stage = "figure/figure_stage.zi"
+
+# Practice app modules and the records used by embedding hosts.
+practice_routes = "app/src/host/practice_routes.zi"
+practice_types = "app/src/host/practice_types.zi"
+practice_ui_types = "app/src/host/practice_ui_types.zi"
+astral_projection_rules = "app/src/native/astral_projection_rules.zi"
+astral_scene = "app/src/native/astral_scene.zi"
+astral_technique = "app/src/native/astral_technique.zi"
+breath_timing = "app/src/native/breath_timing.zi"
+breath_types = "app/src/native/breath_types.zi"
+content = "app/src/native/content.zi"
+course_access = "app/src/native/course_access.zi"
+course_view = "app/src/native/course_view.zi"
+exercise_types = "app/src/native/exercise_types.zi"
+figure_view = "app/src/native/figure_view.zi"
+hold_reminder = "app/src/native/hold_reminder.zi"
+manual_view = "app/src/native/manual_view.zi"
+meditation_timing = "app/src/native/meditation/meditation_timing.zi"
+meditation_view = "app/src/native/meditation_view.zi"
+movement_view = "app/src/native/movement_view.zi"
+patterns_clock = "app/src/native/patterns/patterns_clock.zi"
+patterns_rules = "app/src/native/patterns/patterns_rules.zi"
+patterns_types = "app/src/native/patterns/patterns_types.zi"
+patterns_view = "app/src/native/patterns_view.zi"
+practice = "app/src/native/practice.zi"
+practice_home_view = "app/src/native/practice_home_view.zi"
+results_view = "app/src/native/results_view.zi"
+settings_view = "app/src/native/settings_view.zi"
+sun_salutation_frames = "app/src/native/sun_salutation/sun_salutation_frames.zi"
+sun_salutation_inventory = "app/src/native/sun_salutation/sun_salutation_inventory.zi"
+sun_salutation_pose = "app/src/native/sun_salutation/sun_salutation_pose.zi"
+sun_salutation_rules = "app/src/native/sun_salutation/sun_salutation_rules.zi"
+sun_salutation_artwork = "app/src/native/sun_salutation_artwork.zi"
+tai_chi_course = "app/src/native/tai_chi/tai_chi_course.zi"
+tai_chi_flat = "app/src/native/tai_chi/tai_chi_flat.zi"
+tai_chi_flat_mesh = "app/src/native/tai_chi/tai_chi_flat_mesh.zi"
+tai_chi_math = "app/src/native/tai_chi/tai_chi_math.zi"
+tai_chi_rules = "app/src/native/tai_chi/tai_chi_rules.zi"
+tai_chi_solve = "app/src/native/tai_chi/tai_chi_solve.zi"
+tai_chi_timeline = "app/src/native/tai_chi/tai_chi_timeline.zi"
+tai_chi_view = "app/src/native/tai_chi/tai_chi_view.zi"
+whm_controls = "app/src/native/whm_controls.zi"
+whm_view = "app/src/native/whm_view.zi"
+workout_moves = "app/src/native/workout_moves.zi"
+workout_plan = "app/src/native/workout_plan.zi"
+workout_rules = "app/src/native/workout_rules.zi"
+workout_sequence = "app/src/native/workout_sequence.zi"
+workout_transitions = "app/src/native/workout_transitions.zi"
+course_view_ui = "app/src/ui/course_view_ui.tsx"
+manual_view_ui = "app/src/ui/manual_view_ui.tsx"
+meditation_view_ui = "app/src/ui/meditation_view_ui.tsx"
+movement_view_ui = "app/src/ui/movement_view_ui.tsx"
+patterns_view_ui = "app/src/ui/patterns_view_ui.tsx"
+practice_home_view_ui = "app/src/ui/practice_home_view_ui.tsx"
+results_view_ui = "app/src/ui/results_view_ui.tsx"
+settings_view_ui = "app/src/ui/settings_view_ui.tsx"
+whm_view_ui = "app/src/ui/whm_view_ui.tsx"

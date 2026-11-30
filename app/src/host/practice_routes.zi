@@ -1,0 +1,12 @@
+ScreenStart :: 0
+ScreenSession :: 1
+ScreenPracticeSession :: ScreenSession
+ScreenMeditation :: 2
+ScreenSunSalutation :: 3
+ScreenPatterns :: 4
+ScreenResults :: 5
+ScreenPracticeConfig :: 7
+ScreenTaiChi :: 25
+ScreenAstralProjection :: 27
+ScreenWorkout :: 28
+ScreenManual :: 9
