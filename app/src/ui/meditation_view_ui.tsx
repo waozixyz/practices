@@ -1,6 +1,5 @@
 // Authored UI composition; native application state remains in meditation_view.zi.
 import { Circle } from "kryon/tsx/shape";
-import * as NativeButton from "kryon/button";
 import * as NativeText from "kryon/text";
 import * as State_meditation_view from "meditation_view";
 import { ButtonEmphasis, ButtonTone } from "kryon/control_props";
@@ -35,15 +34,15 @@ export function ExtendControls(y: s32): void {
         let x = RowX(State_meditation_view.meditation.center_x, width * 3n + gap * 2n);
         for (let index = s32(0n); index <= 2n; index += s32(1)) {
             if (
-                Button({
-                    session: State_meditation_view.meditation.session,
-                    props: nativeInit<NativeButton.Props>({
+                <Button
+                    session={State_meditation_view.meditation.session}
+                    props={{
                         bounds: Bounds(x + index * (width + gap), y, width, height),
                         label: nativeAt(labels, index),
                         tone: ButtonTone.ButtonToneNeutral,
                         emphasis: ButtonEmphasis.ButtonEmphasisSoft
-                    })
-                })
+                    }}
+                />
             ) {
                 State_meditation_view.meditation.action = PRACTICE_MEDITATION_EXTEND;
                 State_meditation_view.meditation.value = nativeAt(minutes, index) * 60n;
@@ -56,9 +55,9 @@ export function ExtendControls(y: s32): void {
     }
     let finish_width = Scale(96n);
     if (
-        Button({
-            session: State_meditation_view.meditation.session,
-            props: nativeInit<NativeButton.Props>({
+        <Button
+            session={State_meditation_view.meditation.session}
+            props={{
                 bounds: Bounds(
                     RowX(State_meditation_view.meditation.center_x, finish_width),
                     finish_y,
@@ -68,8 +67,8 @@ export function ExtendControls(y: s32): void {
                 label: State_meditation_view.meditation.finish_label,
                 tone: ButtonTone.ButtonToneAccent,
                 emphasis: ButtonEmphasis.ButtonEmphasisFilled
-            })
-        })
+            }}
+        />
     ) {
         State_meditation_view.meditation.action = PRACTICE_MEDITATION_FINISH;
     }

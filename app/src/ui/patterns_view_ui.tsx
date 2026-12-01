@@ -1,6 +1,5 @@
 // Authored UI composition; native application state remains in patterns_view.zi.
 import { Circle } from "kryon/tsx/shape";
-import * as NativeButton from "kryon/button";
 import * as NativeText from "kryon/text";
 import * as State_patterns_view from "patterns_view";
 import { ButtonEmphasis, ButtonTone } from "kryon/control_props";
@@ -118,28 +117,28 @@ export function PracticePatternsView(message: PracticeMessage): PracticeMessage 
     };
     if (State_patterns_view.patterns.paused) {
         if (
-            Button({
-                session: State_patterns_view.patterns.session,
-                props: nativeInit<NativeButton.Props>({
+            <Button
+                session={State_patterns_view.patterns.session}
+                props={{
                     bounds: bounds,
                     label: State_patterns_view.patterns.resume_label,
                     tone: ButtonTone.ButtonToneAccent,
                     emphasis: ButtonEmphasis.ButtonEmphasisFilled
-                })
-            })
+                }}
+            />
         ) {
             State_patterns_view.patterns.action = PRACTICE_PATTERNS_RESUME;
         }
     } else if (
-        Button({
-            session: State_patterns_view.patterns.session,
-            props: nativeInit<NativeButton.Props>({
+        <Button
+            session={State_patterns_view.patterns.session}
+            props={{
                 bounds: bounds,
                 label: State_patterns_view.patterns.pause_label,
                 tone: ButtonTone.ButtonToneNeutral,
                 emphasis: ButtonEmphasis.ButtonEmphasisSoft
-            })
-        })
+            }}
+        />
     ) {
         State_patterns_view.patterns.action = PRACTICE_PATTERNS_PAUSE;
     }

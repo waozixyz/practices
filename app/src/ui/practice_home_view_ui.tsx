@@ -1,9 +1,7 @@
 import { ResolvedModal } from "kryon/tsx/modal";
 import { ArrowDirection } from "kryon/button";
 // Authored UI composition; native application state remains in practice_home_view.zi.
-import * as NativeButton from "kryon/button";
 import * as NativeModal from "kryon/modal";
-import * as NativeTabBar from "kryon/tab_bar";
 import * as NativeText from "kryon/text";
 import * as State_practice_home_view from "practice_home_view";
 import { ExerciseType } from "exercise_types";
@@ -152,19 +150,20 @@ export function TabsView(bounds: Rectangle): void {
     }
     for (let index = s32(0n); index < count; index += s32(1)) {
         let tab = ReadPracticeHomeTabHost(index);
-        nativeSet(tabs, index, nativeInit<NativeTabBar.Tab>({
+        nativeSet(tabs, index, {
             key: u64(HOME_TAB_KEY + tab.slot),
             label: tab.label,
-            disabled: State_practice_home_view.home.modal_active
-        }));
+            disabled: State_practice_home_view.home.modal_active,
+            closeable: false
+        });
     }
     <Box
         session={State_practice_home_view.home.session}
         props={{ bounds: bounds, fill: State_practice_home_view.home.canvas_color }}
     />;
-    let bar = TabBar({
-        session: State_practice_home_view.home.session,
-        props: nativeInit<NativeTabBar.Props>({
+    let bar = <TabBar
+        session={State_practice_home_view.home.session}
+        props={{
             id: HOME_TABS_ID,
             bounds: {
                 x: bounds.x + float32(ScalePixels(12n, State_practice_home_view.home.scale)),
@@ -182,9 +181,9 @@ export function TabsView(bounds: Rectangle): void {
             scroll_offset: State_practice_home_view.home.tab_scroll,
             scale: State_practice_home_view.home.scale,
             focus_selected: State_practice_home_view.home.tab_focus
-        }),
-        tabs: nativeSlice(tabs, 0n, count)
-    });
+        }}
+        tabs={nativeSlice(tabs, 0n, count)}
+    />;
     State_practice_home_view.home.tab_scroll = bar.scroll_offset;
     if (
         !State_practice_home_view.home.modal_active &&
@@ -208,9 +207,9 @@ export function CarouselView(bounds: Rectangle): void {
     let button_y = bounds.y + (bounds.height - button_size) / 2.0;
     let picked: s32 = s32(-1n);
     if (
-        Button({
-            session: State_practice_home_view.home.session,
-            props: nativeInit<NativeButton.Props>({
+        <Button
+            session={State_practice_home_view.home.session}
+            props={{
                 bounds: {
                     x: bounds.x + inset,
                     y: button_y,
@@ -223,15 +222,15 @@ export function CarouselView(bounds: Rectangle): void {
                 direction: ArrowDirection.ArrowLeft,
                 tone: ButtonTone.ButtonToneNeutral,
                 emphasis: ButtonEmphasis.ButtonEmphasisGhost
-            })
-        })
+            }}
+        />
     ) {
         picked = selected > 0n ? selected - 1n : count - 1n;
     }
     if (
-        Button({
-            session: State_practice_home_view.home.session,
-            props: nativeInit<NativeButton.Props>({
+        <Button
+            session={State_practice_home_view.home.session}
+            props={{
                 bounds: {
                     x: bounds.x + bounds.width - button_size - inset,
                     y: button_y,
@@ -244,8 +243,8 @@ export function CarouselView(bounds: Rectangle): void {
                 direction: ArrowDirection.ArrowRight,
                 tone: ButtonTone.ButtonToneNeutral,
                 emphasis: ButtonEmphasis.ButtonEmphasisGhost
-            })
-        })
+            }}
+        />
     ) {
         picked = selected < count - 1n ? selected + 1n : 0n;
     }
@@ -272,9 +271,9 @@ export function OfferView(bounds: Rectangle): void {
         ? Locale("practice_download_busy")
         : State_practice_home_view.home.offer_label;
     if (
-        Button({
-            session: State_practice_home_view.home.session,
-            props: nativeInit<NativeButton.Props>({
+        <Button
+            session={State_practice_home_view.home.session}
+            props={{
                 id: HOME_OFFER_ID + State_practice_home_view.home.practice * 2n,
                 bounds: bounds,
                 pill: true,
@@ -285,8 +284,8 @@ export function OfferView(bounds: Rectangle): void {
                     ? ButtonEmphasis.ButtonEmphasisSoft
                     : ButtonEmphasis.ButtonEmphasisFilled,
                 size: ControlSize.ControlSizeLarge
-            })
-        })
+            }}
+        />
     ) {
         State_practice_home_view.home.action = PRACTICE_HOME_OFFER;
     }
@@ -477,9 +476,9 @@ export function PageView(): void {
     if (State_practice_home_view.home.offer !== PRACTICE_OFFER_NONE) {
         OfferView(State_practice_home_view.home.start);
     } else if (
-        Button({
-            session: State_practice_home_view.home.session,
-            props: nativeInit<NativeButton.Props>({
+        <Button
+            session={State_practice_home_view.home.session}
+            props={{
                 bounds: State_practice_home_view.home.start,
                 label: start_label,
                 disabled: State_practice_home_view.home.modal_active,
@@ -487,8 +486,8 @@ export function PageView(): void {
                 emphasis: ButtonEmphasis.ButtonEmphasisFilled,
                 size: ControlSize.ControlSizeLarge,
                 pill: true
-            })
-        })
+            }}
+        />
     ) {
         State_practice_home_view.home.action = PRACTICE_HOME_START;
     }
@@ -505,17 +504,17 @@ export function PageView(): void {
             button_height
         );
         if (
-            Button({
-                session: State_practice_home_view.home.session,
-                props: nativeInit<NativeButton.Props>({
+            <Button
+                session={State_practice_home_view.home.session}
+                props={{
                     bounds: State_practice_home_view.home.manual,
                     label: Locale("practice_manual_button"),
                     disabled: State_practice_home_view.home.modal_active,
                     tone: ButtonTone.ButtonToneNeutral,
                     emphasis: ButtonEmphasis.ButtonEmphasisSoft,
                     pill: true
-                })
-            })
+                }}
+            />
         ) {
             State_practice_home_view.home.action = PRACTICE_HOME_MANUAL;
         }
@@ -533,17 +532,17 @@ export function PageView(): void {
             button_height
         );
         if (
-            Button({
-                session: State_practice_home_view.home.session,
-                props: nativeInit<NativeButton.Props>({
+            <Button
+                session={State_practice_home_view.home.session}
+                props={{
                     bounds: State_practice_home_view.home.config,
                     label: Locale("practice_configure_button"),
                     disabled: State_practice_home_view.home.modal_active,
                     tone: ButtonTone.ButtonToneNeutral,
                     emphasis: ButtonEmphasis.ButtonEmphasisSoft,
                     pill: true
-                })
-            })
+                }}
+            />
         ) {
             State_practice_home_view.home.action = PRACTICE_HOME_CONFIG;
         }
@@ -553,9 +552,9 @@ export function PageView(): void {
 export function RecoveryCardView(): void {
     let width = ScalePixels(400n, State_practice_home_view.home.scale);
     let height = ScalePixels(226n, State_practice_home_view.home.scale);
-    let frame = ResolvedModal({
-        session: State_practice_home_view.home.session,
-        props: nativeInit<NativeModal.Props>({
+    let frame = <ResolvedModal
+        session={State_practice_home_view.home.session}
+        props={{
             id: 17402n,
             title: Locale("practice_recovery_title"),
             width: width,
@@ -564,8 +563,8 @@ export function RecoveryCardView(): void {
             strong_title: true,
             title_at_start: true,
             dismiss_disabled: true
-        }),
-        children: (frame: NativeModal.ModalFrameResult): void => {
+        }}
+        children={(frame: NativeModal.ModalFrameResult): void => {
             let area = frame.layout.content;
             let gap = float32(ScalePixels(8n, State_practice_home_view.home.scale));
             let button_h = float32(ScalePixels(44n, State_practice_home_view.home.scale));
@@ -649,9 +648,9 @@ export function RecoveryCardView(): void {
             }
             let button_w = (area.width - gap) / 2.0;
             if (
-                Button({
-                    session: State_practice_home_view.home.session,
-                    props: nativeInit<NativeButton.Props>({
+                <Button
+                    session={State_practice_home_view.home.session}
+                    props={{
                         id: 17404n,
                         label: Locale("cancel_button"),
                         bounds: {
@@ -660,16 +659,16 @@ export function RecoveryCardView(): void {
                             width: State_practice_home_view.home.ready ? button_w : area.width,
                             height: button_h
                         }
-                    })
-                })
+                    }}
+                />
             ) {
                 State_practice_home_view.home.action = PRACTICE_HOME_RECOVERY_CANCEL;
             }
             if (
                 State_practice_home_view.home.ready &&
-                Button({
-                    session: State_practice_home_view.home.session,
-                    props: nativeInit<NativeButton.Props>({
+                <Button
+                    session={State_practice_home_view.home.session}
+                    props={{
                         id: 17403n,
                         label: Locale("practice_recovery_continue"),
                         disabled: State_practice_home_view.home.offer_disabled,
@@ -681,11 +680,11 @@ export function RecoveryCardView(): void {
                             width: button_w,
                             height: button_h
                         }
-                    })
-                })
+                    }}
+                />
             ) {
                 State_practice_home_view.home.action = PRACTICE_HOME_RECOVERY_CONTINUE;
             }
-        }
-    });
+        }}
+    />;
 }

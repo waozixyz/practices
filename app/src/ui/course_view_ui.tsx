@@ -1,7 +1,6 @@
 import { Scroll } from "kryon/tsx/scroll";
 import { ResolvedModal } from "kryon/tsx/modal";
 // Authored UI composition; native application state remains in course_view.zi.
-import * as NativeButton from "kryon/button";
 import * as NativeImage from "kryon/image";
 import * as NativeLayout from "kryon/layout";
 import * as NativeModal from "kryon/modal";
@@ -54,9 +53,9 @@ export function LessonCard(
     artwork: s32,
     row: PracticeCourseRow
 ): void {
-    let activated = Button({
-        session: State_course_view.course.session,
-        props: nativeInit<NativeButton.Props>({
+    let activated = <Button
+        session={State_course_view.course.session}
+        props={{
             key: NativeLayout.KeyHash("inbe/tai_chi/lesson") + u64(index),
             bounds: bounds,
             label: row.title,
@@ -65,8 +64,8 @@ export function LessonCard(
             selected: row.done,
             tone: ButtonTone.ButtonToneNeutral,
             emphasis: ButtonEmphasis.ButtonEmphasisSoft
-        })
-    });
+        }}
+    />;
     let inset = float32(Scale(12n));
     let content: Rectangle = {
         x: bounds.x + inset,
@@ -194,9 +193,9 @@ export function LessonCard(
 }
 
 export function FoundationHeader(bounds: Rectangle): void {
-    let activated = Button({
-        session: State_course_view.course.session,
-        props: nativeInit<NativeButton.Props>({
+    let activated = <Button
+        session={State_course_view.course.session}
+        props={{
             key: NativeLayout.KeyHash("inbe/tai_chi/foundations-toggle"),
             bounds: bounds,
             label: Locale("tai_chi_foundations"),
@@ -204,8 +203,8 @@ export function FoundationHeader(bounds: Rectangle): void {
             selected: State_course_view.foundations_open,
             tone: ButtonTone.ButtonToneNeutral,
             emphasis: ButtonEmphasis.ButtonEmphasisSoft
-        })
-    });
+        }}
+    />;
     if (activated) {
         nativeSet(
             nativeRef(State_course_view.foundations_open),
@@ -321,15 +320,15 @@ export function Lessons(bounds: Rectangle): void {
         width,
         y
     );
-    let scrolled = Scroll({
-        session: State_course_view.course.session,
-        props: nativeInit<NativeScroll.Props>({
+    let scrolled = <Scroll
+        session={State_course_view.course.session}
+        props={{
             key: NativeLayout.KeyHash("inbe/tai_chi/lessons"),
             bounds: bounds,
             content_height: content_height,
             scroll_offset: State_course_view.course.lesson_scroll
-        }),
-        children: (scrolled: NativeScroll.ScrollResult): void => {
+        }}
+        children={(scrolled: NativeScroll.ScrollResult): void => {
             State_course_view.course.lesson_scroll = scrolled.scroll_offset;
 
             FoundationHeader(
@@ -354,8 +353,8 @@ export function Lessons(bounds: Rectangle): void {
                     );
                 }
             }
-        }
-    });
+        }}
+    />;
     if (!scrolled.opened) {
         State_course_view.course.lesson_scroll = scrolled.scroll_offset;
         return;
@@ -365,9 +364,9 @@ export function Lessons(bounds: Rectangle): void {
 export function Foundations(bounds: Rectangle): void {
     let gap = Scale(10n);
     if (
-        Button({
-            session: State_course_view.course.session,
-            props: nativeInit<NativeButton.Props>({
+        <Button
+            session={State_course_view.course.session}
+            props={{
                 key: NativeLayout.KeyHash("inbe/tai_chi/back"),
                 bounds: {
                     x: bounds.x,
@@ -378,8 +377,8 @@ export function Foundations(bounds: Rectangle): void {
                 label: Locale("back_button"),
                 tone: ButtonTone.ButtonToneNeutral,
                 emphasis: ButtonEmphasis.ButtonEmphasisSoft
-            })
-        })
+            }}
+        />
     ) {
         State_course_view.course.lesson = -1n;
         return;
@@ -394,15 +393,15 @@ export function Foundations(bounds: Rectangle): void {
     }
     let summary_h = ParagraphHeight(row.summary, s32(width), State_course_view.course.font);
     let content_h = picture_h + gap + summary_h + gap + row.count * (Scale(64n) + gap);
-    let scrolled = Scroll({
-        session: State_course_view.course.session,
-        props: nativeInit<NativeScroll.Props>({
+    let scrolled = <Scroll
+        session={State_course_view.course.session}
+        props={{
             key: NativeLayout.KeyHash("inbe/tai_chi/foundation-list"),
             bounds: bounds,
             content_height: content_h,
             scroll_offset: State_course_view.course.item_scroll
-        }),
-        children: (scrolled: NativeScroll.ScrollResult): void => {
+        }}
+        children={(scrolled: NativeScroll.ScrollResult): void => {
             State_course_view.course.item_scroll = scrolled.scroll_offset;
 
             let artwork: s32 = s32(8n);
@@ -458,9 +457,9 @@ export function Foundations(bounds: Rectangle): void {
                 if (y + float32(Scale(64n)) >= bounds.y && y <= bounds.y + bounds.height) {
                     let detail = ReadPracticeCourseRowHost(false, item);
                     if (
-                        Button({
-                            session: State_course_view.course.session,
-                            props: nativeInit<NativeButton.Props>({
+                        <Button
+                            session={State_course_view.course.session}
+                            props={{
                                 key: NativeLayout.KeyHash("inbe/tai_chi/foundation") + u64(item),
                                 bounds: {
                                     x: scrolled.content.x,
@@ -474,16 +473,16 @@ export function Foundations(bounds: Rectangle): void {
                                 content_alignment: ContentAlignment.ContentAlignmentStart,
                                 tone: ButtonTone.ButtonToneNeutral,
                                 emphasis: ButtonEmphasis.ButtonEmphasisSoft
-                            })
-                        })
+                            }}
+                        />
                     ) {
                         Play(item);
                     }
                 }
                 y = y + float32(Scale(64n) + gap);
             }
-        }
-    });
+        }}
+    />;
     if (!scrolled.opened) {
         State_course_view.course.item_scroll = scrolled.scroll_offset;
         return;
@@ -503,9 +502,9 @@ export function Course(): void {
         State_course_view.course.lesson < 0n
             ? Locale("tai_chi_course_title")
             : nativeAt(State_course_view.course_lessons, State_course_view.course.lesson).title;
-    let frame = ResolvedModal({
-        session: State_course_view.course.session,
-        props: nativeInit<NativeModal.Props>({
+    let frame = <ResolvedModal
+        session={State_course_view.course.session}
+        props={{
             key: NativeLayout.KeyHash("inbe/tai_chi/modal"),
             title: title,
             width: width,
@@ -516,8 +515,8 @@ export function Course(): void {
             dismiss_on_outside: true,
             has_right_action: true,
             right_label: Locale("close_button")
-        }),
-        children: (frame: NativeModal.ModalFrameResult): void => {
+        }}
+        children={(frame: NativeModal.ModalFrameResult): void => {
             let bounds = frame.layout.content;
             if (State_course_view.course.lesson < 0n) {
                 if (!State_course_view.course.owned) {
@@ -563,8 +562,8 @@ export function Course(): void {
             } else {
                 Foundations(bounds);
             }
-        }
-    });
+        }}
+    />;
     if (frame.dismissed || frame.right_clicked) {
         State_course_view.course.action = PRACTICE_COURSE_CLOSE;
         return;

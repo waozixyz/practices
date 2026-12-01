@@ -1,5 +1,4 @@
 // Authored UI composition; native application state remains in whm_view.zi.
-import * as NativeButton from "kryon/button";
 import * as NativeText from "kryon/text";
 import * as State_whm_view from "whm_view";
 import { ButtonEmphasis, ButtonTone } from "kryon/control_props";
@@ -192,9 +191,9 @@ export function Hold(): void {
         y = State_whm_view.whm.breath_max_y;
     }
     if (
-        Button({
-            session: State_whm_view.whm.session,
-            props: nativeInit<NativeButton.Props>({
+        <Button
+            session={State_whm_view.whm.session}
+            props={{
                 bounds: {
                     x: float32(State_whm_view.whm.center_x - width / 2n),
                     y: float32(y),
@@ -204,8 +203,8 @@ export function Hold(): void {
                 label: State_whm_view.whm.breath_label,
                 tone: ButtonTone.ButtonToneAccent,
                 emphasis: ButtonEmphasis.ButtonEmphasisFilled
-            })
-        })
+            }}
+        />
     ) {
         State_whm_view.whm.action = PRACTICE_WHM_BREATH;
     }

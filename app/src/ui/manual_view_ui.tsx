@@ -1,11 +1,8 @@
 import { Scroll } from "kryon/tsx/scroll";
 // Authored UI composition; native application state remains in manual_view.zi.
-import * as NativeButton from "kryon/button";
 import * as NativeImage from "kryon/image";
 import * as NativeLayout from "kryon/layout";
 import * as NativeScroll from "kryon/scroll";
-import * as NativeSlider from "kryon/slider";
-import * as NativeTitleBar from "kryon/title_bar";
 import * as State_manual_view from "manual_view";
 import { ButtonEmphasis, ButtonTone } from "kryon/control_props";
 import { Color } from "kryon/drawing_props";
@@ -224,17 +221,17 @@ export function WhmSpeed(x: s32, width: s32, y: NativeRef<s32>): void {
             bounds: Bounds(row_x + row_width - Scale(64n), row_y, Scale(64n), Scale(20n))
         }}
     />;
-    let step = DiscreteSlider({
-        session: State_manual_view.manual.session,
-        props: nativeInit<NativeSlider.DiscreteSliderProps>({
+    let step = <DiscreteSlider
+        session={State_manual_view.manual.session}
+        props={{
             id: MANUAL_SPEED_ID,
             bounds: Bounds(row_x, row_y + Scale(20n), row_width, Scale(36n)),
             semantic_label: label,
             value: State_manual_view.manual.speed,
             min: State_manual_view.manual.speed_min,
             max: State_manual_view.manual.speed_max
-        })
-    });
+        }}
+    />;
     if (step.changed && step.value !== State_manual_view.manual.speed) {
         State_manual_view.manual.speed = step.value;
         State_manual_view.manual.speed_changed = true;
@@ -481,16 +478,16 @@ export function Pager(nav_y: s32, nav_height: s32, content_y: s32, content_heigh
         />;
         let button_y = nav_y + (nav_height - height) / 2n;
         if (
-            Button({
-                session: State_manual_view.manual.session,
-                props: nativeInit<NativeButton.Props>({
+            <Button
+                session={State_manual_view.manual.session}
+                props={{
                     id: FocusId(),
                     bounds: Bounds(content_x, button_y, width, height),
                     label: Locale("back_button"),
                     tone: ButtonTone.ButtonToneNeutral,
                     emphasis: ButtonEmphasis.ButtonEmphasisSoft
-                })
-            })
+                }}
+            />
         ) {
             if (State_manual_view.manual.page === 0n) {
                 close = true;
@@ -499,9 +496,9 @@ export function Pager(nav_y: s32, nav_height: s32, content_y: s32, content_heigh
             }
         }
         if (
-            Button({
-                session: State_manual_view.manual.session,
-                props: nativeInit<NativeButton.Props>({
+            <Button
+                session={State_manual_view.manual.session}
+                props={{
                     id: FocusId() + 1n,
                     bounds: Bounds(content_x + padding + width, button_y, width, height),
                     label: Locale(
@@ -511,8 +508,8 @@ export function Pager(nav_y: s32, nav_height: s32, content_y: s32, content_heigh
                     ),
                     tone: ButtonTone.ButtonToneAccent,
                     emphasis: ButtonEmphasis.ButtonEmphasisFilled
-                })
-            })
+                }}
+            />
         ) {
             finish = true;
         }
@@ -549,9 +546,9 @@ export function Manual(): void {
     }
     if (State_manual_view.manual.title_height > 0n) {
         let options = NewOptions();
-        let bar = TitleBar({
-            session: State_manual_view.manual.session,
-            props: nativeInit<NativeTitleBar.Props>({
+        let bar = <TitleBar
+            session={State_manual_view.manual.session}
+            props={{
                 title: Title(),
                 height: State_manual_view.manual.title_height,
                 bounds: Bounds(
@@ -562,9 +559,9 @@ export function Manual(): void {
                 ),
                 has_leading_action: true,
                 leading_label: Locale("back_button")
-            }),
-            options: nativeSlice(options, 0n, 0n)
-        });
+            }}
+            options={nativeSlice(options, 0n, 0n)}
+        />;
         if (bar.clicked_leading) {
             State_manual_view.manual.action = PRACTICE_MANUAL_CLOSE;
             State_manual_view.manual.block_click = true;
@@ -596,20 +593,20 @@ export function Manual(): void {
         max_width,
         Scale(State_manual_view.MANUAL_SIDE_PADDING)
     );
-    let scrolled = Scroll({
-        session: State_manual_view.manual.session,
-        props: nativeInit<NativeScroll.Props>({
+    let scrolled = <Scroll
+        session={State_manual_view.manual.session}
+        props={{
             key: ScrollKey(),
             bounds: Bounds(0n, content_y, State_manual_view.manual.view_width, content_height),
             content_height: PageHeight(column.width),
             scroll_offset: State_manual_view.manual.scroll,
             scale: State_manual_view.manual.scale
-        }),
-        children: (scrolled: NativeScroll.ScrollResult): void => {
+        }}
+        children={(scrolled: NativeScroll.ScrollResult): void => {
             State_manual_view.manual.scroll = scrolled.scroll_offset;
             Page(column.x, column.width, s32(scrolled.content.y));
-        }
-    });
+        }}
+    />;
     if (!scrolled.opened) {
         State_manual_view.manual.scroll = scrolled.scroll_offset;
     }

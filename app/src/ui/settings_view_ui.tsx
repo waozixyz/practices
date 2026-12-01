@@ -1,14 +1,13 @@
 import { ResolvedModal } from "kryon/tsx/modal";
 import { Scroll } from "kryon/tsx/scroll";
 // Authored UI composition; native application state remains in settings_view.zi.
-import * as NativeButton from "kryon/button";
 import * as NativeDropdown from "kryon/dropdown";
+import * as NativeImage from "kryon/image";
 import * as NativeLayout from "kryon/layout";
 import * as NativeModal from "kryon/modal";
 import * as NativeScroll from "kryon/scroll";
 import * as NativeSegmentedControl from "kryon/segmented_control";
 import * as NativeSlider from "kryon/slider";
-import * as NativeTitleBar from "kryon/title_bar";
 import * as NativeToggle from "kryon/toggle";
 import * as State_settings_view from "settings_view";
 import { PracticeFigure } from "figure_view";
@@ -118,17 +117,17 @@ export function Label(text: string, x: s32, y: s32): void {
 }
 
 export function Choice(bounds: Rectangle, label: string, chosen: boolean): boolean {
-    return Button({
-        session: State_settings_view.settings.session,
-        props: nativeInit<NativeButton.Props>({
+    return <Button
+        session={State_settings_view.settings.session}
+        props={{
             bounds: bounds,
             label: label,
             tone: chosen ? ButtonTone.ButtonToneAccent : ButtonTone.ButtonToneNeutral,
             emphasis: chosen
                 ? ButtonEmphasis.ButtonEmphasisFilled
                 : ButtonEmphasis.ButtonEmphasisSoft
-        })
-    });
+        }}
+    />;
 }
 
 export function Duration(x: s32, width: s32, y: NativeRef<s32>): void {
@@ -176,9 +175,9 @@ export function Duration(x: s32, width: s32, y: NativeRef<s32>): void {
     let adjust_x = x + (width - (adjust_width * 4n + gap * 3n)) / 2n;
     for (let index = s32(0n); index <= 3n; index += s32(1)) {
         if (
-            Button({
-                session: State_settings_view.settings.session,
-                props: nativeInit<NativeButton.Props>({
+            <Button
+                session={State_settings_view.settings.session}
+                props={{
                     bounds: Bounds(
                         adjust_x + index * (adjust_width + gap),
                         custom_y + Scale(34n),
@@ -188,8 +187,8 @@ export function Duration(x: s32, width: s32, y: NativeRef<s32>): void {
                     label: nativeAt(adjust_labels, index),
                     tone: ButtonTone.ButtonToneNeutral,
                     emphasis: ButtonEmphasis.ButtonEmphasisSoft
-                })
-            })
+                }}
+            />
         ) {
             Ask(PRACTICE_SETTINGS_CUSTOM, nativeAt(adjust_values, index));
         }
@@ -208,7 +207,7 @@ export function Duration(x: s32, width: s32, y: NativeRef<s32>): void {
         width: size.x,
         height: size.y > float32(Scale(30n)) ? size.y : float32(Scale(30n))
     };
-    let toggled = Toggle({ session: State_settings_view.settings.session, props: extend });
+    let toggled = <Toggle session={State_settings_view.settings.session} props={extend} />;
     if (toggled.changed) {
         Ask(PRACTICE_SETTINGS_EXTEND, toggled.value ? 1n : 0n);
     }
@@ -226,10 +225,7 @@ export function Duration(x: s32, width: s32, y: NativeRef<s32>): void {
         width: overtime_size.x,
         height: overtime_size.y > float32(Scale(30n)) ? overtime_size.y : float32(Scale(30n))
     };
-    let overtime_toggled = Toggle({
-        session: State_settings_view.settings.session,
-        props: overtime
-    });
+    let overtime_toggled = <Toggle session={State_settings_view.settings.session} props={overtime} />;
     if (overtime_toggled.changed) {
         Ask(PRACTICE_SETTINGS_OVERTIME, overtime_toggled.value ? 1n : 0n);
     }
@@ -317,9 +313,9 @@ export function Pattern(x: s32, width: s32, y: NativeRef<s32>): void {
         for (let phase = s32(0n); phase <= 3n; phase += s32(1)) {
             Label(nativeAt(phases, phase), x, nativeDeref(y));
             if (
-                Button({
-                    session: State_settings_view.settings.session,
-                    props: nativeInit<NativeButton.Props>({
+                <Button
+                    session={State_settings_view.settings.session}
+                    props={{
                         bounds: Bounds(
                             x + width - step_width * 2n - gap,
                             nativeDeref(y),
@@ -329,15 +325,15 @@ export function Pattern(x: s32, width: s32, y: NativeRef<s32>): void {
                         label: "-5",
                         tone: ButtonTone.ButtonToneNeutral,
                         emphasis: ButtonEmphasis.ButtonEmphasisSoft
-                    })
-                })
+                    }}
+                />
             ) {
                 Ask(PRACTICE_SETTINGS_PATTERN_LESS, phase);
             }
             if (
-                Button({
-                    session: State_settings_view.settings.session,
-                    props: nativeInit<NativeButton.Props>({
+                <Button
+                    session={State_settings_view.settings.session}
+                    props={{
                         bounds: Bounds(
                             x + width - step_width,
                             nativeDeref(y),
@@ -347,8 +343,8 @@ export function Pattern(x: s32, width: s32, y: NativeRef<s32>): void {
                         label: "+5",
                         tone: ButtonTone.ButtonToneNeutral,
                         emphasis: ButtonEmphasis.ButtonEmphasisSoft
-                    })
-                })
+                    }}
+                />
             ) {
                 Ask(PRACTICE_SETTINGS_PATTERN_MORE, phase);
             }
@@ -421,17 +417,17 @@ export function SliderRow(
             bounds: Bounds(x + width - Scale(64n), nativeDeref(y), Scale(64n), Scale(20n))
         }}
     />;
-    let step = DiscreteSlider({
-        session: State_settings_view.settings.session,
-        props: nativeInit<NativeSlider.DiscreteSliderProps>({
+    let step = <DiscreteSlider
+        session={State_settings_view.settings.session}
+        props={{
             id: id,
             bounds: Bounds(x, nativeDeref(y) + Scale(20n), width, Scale(36n)),
             semantic_label: label,
             value: value,
             min: minimum,
             max: maximum
-        })
-    });
+        }}
+    />;
     nativeSet(y, nativeDeref(y) + row_height);
     return step;
 }
@@ -473,7 +469,7 @@ export function ToggleRow(
         s32(size.x),
         toggle_height
     );
-    return Toggle({ session: State_settings_view.settings.session, props: toggle });
+    return <Toggle session={State_settings_view.settings.session} props={toggle} />;
 }
 
 export function WhmBreath(x: s32, width: s32, y: NativeRef<s32>): void {
@@ -484,19 +480,36 @@ export function WhmBreath(x: s32, width: s32, y: NativeRef<s32>): void {
     let inner_width = width - padding * 2n;
     let inner_y = nativeDeref(y) + padding;
     Label(Locale("breath_animation_label"), inner_x, inner_y);
+    let empty_image = nativeInit<NativeImage.Props>({});
     let animations: [NativeDropdown.Option, NativeDropdown.Option] = [
-        nativeInit<NativeDropdown.Option>({ label: Locale("breath_animation_linear") }),
-        nativeInit<NativeDropdown.Option>({ label: Locale("breath_animation_in_out") })
+        {
+            key: 0n,
+            label: Locale("breath_animation_linear"),
+            image: empty_image,
+            disabled: false,
+            separator_before: false,
+            action_shape: "",
+            action_label: ""
+        },
+        {
+            key: 0n,
+            label: Locale("breath_animation_in_out"),
+            image: empty_image,
+            disabled: false,
+            separator_before: false,
+            action_shape: "",
+            action_label: ""
+        }
     ];
-    let animation = Dropdown({
-        session: State_settings_view.settings.session,
-        props: nativeInit<NativeDropdown.Props>({
+    let animation = <Dropdown
+        session={State_settings_view.settings.session}
+        props={{
             id: 104n,
             bounds: Bounds(inner_x, inner_y + Scale(26n), inner_width, Scale(48n)),
             selected_index: State_settings_view.settings.whm_animation
-        }),
-        options: nativeSlice(animations)
-    });
+        }}
+        options={nativeSlice(animations)}
+    />;
     if (animation.changed) {
         Ask(PRACTICE_SETTINGS_WHM_ANIMATION, animation.selected_index);
     }
@@ -600,10 +613,35 @@ export function WhmOptions(x: s32, width: s32, y: NativeRef<s32>): void {
     inner_y = inner_y + Scale(88n);
     Label(Locale("whm_hold_reminder_label"), inner_x, inner_y);
     let seconds: [s32, s32, s32] = [0n, 30n, 60n];
+    let empty_image = nativeInit<NativeImage.Props>({});
     let reminders: [NativeDropdown.Option, NativeDropdown.Option, NativeDropdown.Option] = [
-        nativeInit<NativeDropdown.Option>({ label: Locale("whm_hold_reminder_off") }),
-        nativeInit<NativeDropdown.Option>({ label: Locale("whm_hold_reminder_30s") }),
-        nativeInit<NativeDropdown.Option>({ label: Locale("whm_hold_reminder_60s") })
+        {
+            key: 0n,
+            label: Locale("whm_hold_reminder_off"),
+            image: empty_image,
+            disabled: false,
+            separator_before: false,
+            action_shape: "",
+            action_label: ""
+        },
+        {
+            key: 0n,
+            label: Locale("whm_hold_reminder_30s"),
+            image: empty_image,
+            disabled: false,
+            separator_before: false,
+            action_shape: "",
+            action_label: ""
+        },
+        {
+            key: 0n,
+            label: Locale("whm_hold_reminder_60s"),
+            image: empty_image,
+            disabled: false,
+            separator_before: false,
+            action_shape: "",
+            action_label: ""
+        }
     ];
     let chosen: s32 =
         State_settings_view.settings.whm_reminder === 30n
@@ -611,15 +649,15 @@ export function WhmOptions(x: s32, width: s32, y: NativeRef<s32>): void {
             : State_settings_view.settings.whm_reminder === 60n
               ? 2n
               : 0n;
-    let reminder = Dropdown({
-        session: State_settings_view.settings.session,
-        props: nativeInit<NativeDropdown.Props>({
+    let reminder = <Dropdown
+        session={State_settings_view.settings.session}
+        props={{
             id: 1203n,
             bounds: Bounds(inner_x, inner_y + Scale(26n), inner_width, Scale(48n)),
             selected_index: chosen
-        }),
-        options: nativeSlice(reminders)
-    });
+        }}
+        options={nativeSlice(reminders)}
+    />;
     if (reminder.changed && reminder.selected_index >= 0n && reminder.selected_index < 3n) {
         Ask(PRACTICE_SETTINGS_WHM_REMINDER, nativeAt(seconds, reminder.selected_index));
     }
@@ -640,15 +678,15 @@ export function Whm(x: s32, width: s32, y: NativeRef<s32>): void {
         reset_width = width;
     }
     if (
-        Button({
-            session: State_settings_view.settings.session,
-            props: nativeInit<NativeButton.Props>({
+        <Button
+            session={State_settings_view.settings.session}
+            props={{
                 bounds: Bounds(x + width - reset_width, nativeDeref(y), reset_width, Scale(48n)),
                 label: label,
                 tone: ButtonTone.ButtonToneNeutral,
                 emphasis: ButtonEmphasis.ButtonEmphasisSoft
-            })
-        })
+            }}
+        />
     ) {
         Ask(PRACTICE_SETTINGS_WHM_RESET, 0n);
     }
@@ -656,9 +694,9 @@ export function Whm(x: s32, width: s32, y: NativeRef<s32>): void {
 }
 
 export function WhmStartSpeedEditor(): void {
-    let frame = ResolvedModal({
-        session: State_settings_view.settings.session,
-        props: nativeInit<NativeModal.Props>({
+    let frame = <ResolvedModal
+        session={State_settings_view.settings.session}
+        props={{
             key: NativeLayout.KeyHash("whm/start_speed"),
             title: Locale("progressive_start_speed_editor_title"),
             width: Scale(340n),
@@ -666,8 +704,8 @@ export function WhmStartSpeedEditor(): void {
             scale: State_settings_view.settings.scale,
             has_right_action: true,
             right_label: Locale("close_button")
-        }),
-        children: (frame: NativeModal.ModalFrameResult): void => {
+        }}
+        children={(frame: NativeModal.ModalFrameResult): void => {
             let content = frame.layout.content;
             let x = s32(content.x);
             let y = s32(content.y);
@@ -695,8 +733,8 @@ export function WhmStartSpeedEditor(): void {
             if (start.changed) {
                 Ask(PRACTICE_SETTINGS_WHM_START_SPEED, start.value);
             }
-        }
-    });
+        }}
+    />;
     if (frame.dismissed || frame.right_clicked) {
         Ask(PRACTICE_SETTINGS_WHM_EDITOR_CLOSE, 0n);
         return;
@@ -768,17 +806,17 @@ export function FittedButton(label: string, x: s32, y: s32, width: s32, accent: 
     if (button_width > width) {
         button_width = width;
     }
-    return Button({
-        session: State_settings_view.settings.session,
-        props: nativeInit<NativeButton.Props>({
+    return <Button
+        session={State_settings_view.settings.session}
+        props={{
             bounds: Bounds(x, y, button_width, Scale(48n)),
             label: label,
             tone: accent ? ButtonTone.ButtonToneAccent : ButtonTone.ButtonToneNeutral,
             emphasis: accent
                 ? ButtonEmphasis.ButtonEmphasisFilled
                 : ButtonEmphasis.ButtonEmphasisSoft
-        })
-    });
+        }}
+    />;
 }
 
 export function Music(x: s32, width: s32, y: NativeRef<s32>): void {
@@ -796,27 +834,40 @@ export function Music(x: s32, width: s32, y: NativeRef<s32>): void {
         count = SETTINGS_MUSIC_TRACK_MAX;
     }
     let options = NewOptions();
-    nativeSet(options, 0n, nativeInit<NativeDropdown.Option>({
-        label: Locale("audio_music_none_option")
-    }));
+    let empty_image = nativeInit<NativeImage.Props>({});
+    nativeSet(options, 0n, {
+        key: 0n,
+        label: Locale("audio_music_none_option"),
+        image: empty_image,
+        disabled: false,
+        separator_before: false,
+        action_shape: "",
+        action_label: ""
+    });
     for (let index = s32(0n); index < count; index += s32(1)) {
-        nativeSet(options, index + 1n, nativeInit<NativeDropdown.Option>({
-            label: ReadPracticeMusicTrackHost(index).label
-        }));
+        nativeSet(options, index + 1n, {
+            key: 0n,
+            label: ReadPracticeMusicTrackHost(index).label,
+            image: empty_image,
+            disabled: false,
+            separator_before: false,
+            action_shape: "",
+            action_label: ""
+        });
     }
     let selection = State_settings_view.settings.music_selection;
     if (selection < 0n || selection > count) {
         selection = 0n;
     }
-    let picked = Dropdown({
-        session: State_settings_view.settings.session,
-        props: nativeInit<NativeDropdown.Props>({
+    let picked = <Dropdown
+        session={State_settings_view.settings.session}
+        props={{
             id: 451n + State_settings_view.settings.practice,
             bounds: Bounds(x, nativeDeref(y) + Scale(26n), width, Scale(48n)),
             selected_index: selection
-        }),
-        options: nativeSlice(options, 0n, count + 1n)
-    });
+        }}
+        options={nativeSlice(options, 0n, count + 1n)}
+    />;
     if (picked.changed) {
         Ask(PRACTICE_SETTINGS_MUSIC, picked.selected_index);
     }
@@ -896,12 +947,16 @@ export function NarrationLanguages(x: s32, width: s32, y: NativeRef<s32>): void 
         return;
     }
     let options = NewOptionsSETTINGS_LANGUAGE_MAXNativeDropdownOption();
+    let empty_image = nativeInit<NativeImage.Props>({});
     for (let index = s32(0n); index < count; index += s32(1)) {
         let language = ReadPracticeNarrationHost(index);
         let state = language.state;
-        nativeSet(options, index, nativeInit<NativeDropdown.Option>({
+        nativeSet(options, index, {
             key: u64(language.rank + 1n),
             label: language.label,
+            image: empty_image,
+            disabled: false,
+            separator_before: false,
             action_shape:
                 state === 2n
                     ? NARRATION_REMOVE_ICON
@@ -911,20 +966,20 @@ export function NarrationLanguages(x: s32, width: s32, y: NativeRef<s32>): void 
             action_label: Locale(
                 state === 2n ? "practice_download_remove" : "practice_narration_download"
             )
-        }));
+        });
     }
-    let picked = Dropdown({
-        session: State_settings_view.settings.session,
-        props: nativeInit<NativeDropdown.Props>({
+    let picked = <Dropdown
+        session={State_settings_view.settings.session}
+        props={{
             key:
                 NativeLayout.KeyHash("inbe/practice/customize/narration-language") +
                 u64(State_settings_view.settings.practice),
             bounds: Bounds(x, nativeDeref(y), width, Scale(44n)),
             selected_index: State_settings_view.settings.narration_selected,
             placeholder: Locale("language_label")
-        }),
-        options: nativeSlice(options, 0n, count)
-    });
+        }}
+        options={nativeSlice(options, 0n, count)}
+    />;
     if (picked.action_index >= 0n && picked.action_index < count) {
         Ask(PRACTICE_SETTINGS_LANGUAGE_ACTION, picked.action_index);
     }
@@ -961,16 +1016,16 @@ export function Narration(x: s32, width: s32, y: NativeRef<s32>): void {
         }}
     />;
     nativeSet(y, nativeDeref(y) + Scale(36n));
-    let toggled = Toggle({
-        session: State_settings_view.settings.session,
-        props: nativeInit<NativeToggle.Props>({
+    let toggled = <Toggle
+        session={State_settings_view.settings.session}
+        props={{
             id: 15422n,
             bounds: Bounds(x, nativeDeref(y), width, Scale(44n)),
             value: State_settings_view.settings.narration_enabled,
             off_label: Locale("toggle_off"),
             on_label: Locale("toggle_on")
-        })
-    });
+        }}
+    />;
     if (toggled.changed) {
         Ask(PRACTICE_SETTINGS_NARRATION, toggled.value ? 1n : 0n);
     }
@@ -980,16 +1035,12 @@ export function Narration(x: s32, width: s32, y: NativeRef<s32>): void {
     }
     if (State_settings_view.settings.narration_voices) {
         let voices: [NativeSegmentedControl.SegmentOption, NativeSegmentedControl.SegmentOption] = [
-            nativeInit<NativeSegmentedControl.SegmentOption>({
-                label: Locale("practice_voice_female")
-            }),
-            nativeInit<NativeSegmentedControl.SegmentOption>({
-                label: Locale("practice_voice_male")
-            })
+            { key: 0n, label: Locale("practice_voice_female"), disabled: false },
+            { key: 0n, label: Locale("practice_voice_male"), disabled: false }
         ];
-        let voice = SegmentedControl({
-            session: State_settings_view.settings.session,
-            props: nativeInit<NativeSegmentedControl.Props>({
+        let voice = <SegmentedControl
+            session={State_settings_view.settings.session}
+            props={{
                 key:
                     NativeLayout.KeyHash("inbe/practice/customize/voice") +
                     u64(State_settings_view.settings.practice),
@@ -997,9 +1048,9 @@ export function Narration(x: s32, width: s32, y: NativeRef<s32>): void {
                 height: Scale(42n),
                 selected_index: State_settings_view.settings.narration_male ? 1n : 0n,
                 has_selection: true
-            }),
-            options: nativeSlice(voices)
-        });
+            }}
+            options={nativeSlice(voices)}
+        />;
         if (voice.changed) {
             Ask(PRACTICE_SETTINGS_VOICE, voice.selected_index);
         }
@@ -1012,9 +1063,9 @@ export function MovementVolume(x: s32, width: s32, y: NativeRef<s32>, cue: boole
     let value = cue
         ? State_settings_view.settings.cue_volume
         : State_settings_view.settings.music_volume;
-    let slider = DiscreteSlider({
-        session: State_settings_view.settings.session,
-        props: nativeInit<NativeSlider.DiscreteSliderProps>({
+    let slider = <DiscreteSlider
+        session={State_settings_view.settings.session}
+        props={{
             id: cue
                 ? 15421n
                 : State_settings_view.settings.practice ===
@@ -1027,8 +1078,8 @@ export function MovementVolume(x: s32, width: s32, y: NativeRef<s32>, cue: boole
             value: value,
             min: 0n,
             max: 100n
-        })
-    });
+        }}
+    />;
     if (slider.changed) {
         Ask(cue ? PRACTICE_SETTINGS_CUE_VOLUME : PRACTICE_SETTINGS_MUSIC_VOLUME, slider.value);
     }
@@ -1050,9 +1101,9 @@ export function SunSetting(
     if (id !== 610n) {
         shown = CountText(Locale("sun_salutation_seconds_per_breath"), value);
     }
-    let slider = DiscreteSlider({
-        session: State_settings_view.settings.session,
-        props: nativeInit<NativeSlider.DiscreteSliderProps>({
+    let slider = <DiscreteSlider
+        session={State_settings_view.settings.session}
+        props={{
             id: id,
             bounds: Bounds(x, nativeDeref(y), width, Scale(56n)),
             label: Locale(key),
@@ -1060,8 +1111,8 @@ export function SunSetting(
             value: value,
             min: minimum,
             max: maximum
-        })
-    });
+        }}
+    />;
     if (slider.changed) {
         Ask(action, slider.value);
     }
@@ -1141,23 +1192,36 @@ export function Sun(x: s32, width: s32, y: NativeRef<s32>): void {
     />;
     nativeSet(y, nativeDeref(y) + (height + Scale(24n)));
     Label(Locale("sun_salutation_character_label"), x, nativeDeref(y));
+    let empty_image = nativeInit<NativeImage.Props>({});
     let options: [NativeDropdown.Option, NativeDropdown.Option] = [
-        nativeInit<NativeDropdown.Option>({
-            label: Locale("sun_salutation_character_bun_woman")
-        }),
-        nativeInit<NativeDropdown.Option>({
-            label: Locale("sun_salutation_character_short_hair_man")
-        })
+        {
+            key: 0n,
+            label: Locale("sun_salutation_character_bun_woman"),
+            image: empty_image,
+            disabled: false,
+            separator_before: false,
+            action_shape: "",
+            action_label: ""
+        },
+        {
+            key: 0n,
+            label: Locale("sun_salutation_character_short_hair_man"),
+            image: empty_image,
+            disabled: false,
+            separator_before: false,
+            action_shape: "",
+            action_label: ""
+        }
     ];
-    let picked = Dropdown({
-        session: State_settings_view.settings.session,
-        props: nativeInit<NativeDropdown.Props>({
+    let picked = <Dropdown
+        session={State_settings_view.settings.session}
+        props={{
             id: 613n,
             bounds: Bounds(x, nativeDeref(y) + Scale(26n), width, Scale(44n)),
             selected_index: State_settings_view.settings.sun_character
-        }),
-        options: nativeSlice(options)
-    });
+        }}
+        options={nativeSlice(options)}
+    />;
     if (picked.changed) {
         Ask(PRACTICE_SETTINGS_SUN_CHARACTER, picked.selected_index);
     }
@@ -1211,16 +1275,16 @@ export function TaiCharacters(bounds: Rectangle): void {
             card_h
         );
         if (
-            Button({
-                session: State_settings_view.settings.session,
-                props: nativeInit<NativeButton.Props>({
+            <Button
+                session={State_settings_view.settings.session}
+                props={{
                     key: key,
                     bounds: card,
                     selected: State_settings_view.settings.tai_character === character,
                     tone: ButtonTone.ButtonToneNeutral,
                     emphasis: ButtonEmphasis.ButtonEmphasisSoft
-                })
-            })
+                }}
+            />
         ) {
             Ask(PRACTICE_SETTINGS_TAI_CHARACTER, character);
         }
@@ -1263,9 +1327,9 @@ export function TaiCustomize(): void {
     if (height > Scale(740n)) {
         height = Scale(740n);
     }
-    let frame = ResolvedModal({
-        session: State_settings_view.settings.session,
-        props: nativeInit<NativeModal.Props>({
+    let frame = <ResolvedModal
+        session={State_settings_view.settings.session}
+        props={{
             key: NativeLayout.KeyHash("inbe/tai_chi/modal"),
             title: Locale("practice_configure_button"),
             width: width,
@@ -1275,8 +1339,8 @@ export function TaiCustomize(): void {
             strong_title: true,
             has_right_action: true,
             right_label: Locale("close_button")
-        }),
-        children: (frame: NativeModal.ModalFrameResult): void => {
+        }}
+        children={(frame: NativeModal.ModalFrameResult): void => {
             let bounds = frame.layout.content;
             let gap = Scale(24n);
             let wide = bounds.width >= float32(Scale(700n));
@@ -1299,15 +1363,15 @@ export function TaiCustomize(): void {
             if (wide) {
                 content_h = audio_h > character_h ? audio_h : character_h;
             }
-            let scrolled = Scroll({
-                session: State_settings_view.settings.session,
-                props: nativeInit<NativeScroll.Props>({
+            let scrolled = <Scroll
+                session={State_settings_view.settings.session}
+                props={{
                     key: NativeLayout.KeyHash("inbe/tai_chi/customize/scroll"),
                     bounds: bounds,
                     content_height: content_h + Scale(16n),
                     scroll_offset: State_settings_view.settings.scroll
-                }),
-                children: (scrolled: NativeScroll.ScrollResult): void => {
+                }}
+                children={(scrolled: NativeScroll.ScrollResult): void => {
                     State_settings_view.settings.scroll = scrolled.scroll_offset;
                     let x = s32(scrolled.content.x);
                     let y = s32(scrolled.content.y);
@@ -1330,13 +1394,13 @@ export function TaiCustomize(): void {
                             character_h - title_h - Scale(12n)
                         )
                     );
-                }
-            });
+                }}
+            />;
             if (!scrolled.opened) {
                 State_settings_view.settings.scroll = scrolled.scroll_offset;
             }
-        }
-    });
+        }}
+    />;
     if (frame.dismissed || frame.right_clicked) {
         Ask(PRACTICE_SETTINGS_BACK, 0n);
         return;
@@ -1349,16 +1413,16 @@ export function Settings(): void {
         return;
     }
     let options = NewOptions1NativeDropdownOption();
-    let bar = TitleBar({
-        session: State_settings_view.settings.session,
-        props: nativeInit<NativeTitleBar.Props>({
+    let bar = <TitleBar
+        session={State_settings_view.settings.session}
+        props={{
             title: Locale("practice_configure_button"),
             height: State_settings_view.settings.title_height,
             has_leading_action: true,
             leading_label: Locale("back_button")
-        }),
-        options: nativeSlice(options, 0n, 0n)
-    });
+        }}
+        options={nativeSlice(options, 0n, 0n)}
+    />;
     if (bar.clicked_leading) {
         Ask(PRACTICE_SETTINGS_BACK, 0n);
         return;
@@ -1388,9 +1452,9 @@ export function Settings(): void {
         x = x + (width - max_width) / 2n;
         width = max_width;
     }
-    let scrolled = Scroll({
-        session: State_settings_view.settings.session,
-        props: nativeInit<NativeScroll.Props>({
+    let scrolled = <Scroll
+        session={State_settings_view.settings.session}
+        props={{
             key: ScrollKey(),
             bounds: Bounds(
                 0n,
@@ -1400,12 +1464,12 @@ export function Settings(): void {
             ),
             content_height: ContentHeight(width),
             scroll_offset: State_settings_view.settings.scroll
-        }),
-        children: (scrolled: NativeScroll.ScrollResult): void => {
+        }}
+        children={(scrolled: NativeScroll.ScrollResult): void => {
             State_settings_view.settings.scroll = scrolled.scroll_offset;
             Page(x, width, s32(scrolled.content.y));
-        }
-    });
+        }}
+    />;
     if (!scrolled.opened) {
         State_settings_view.settings.scroll = scrolled.scroll_offset;
     }
@@ -1426,9 +1490,9 @@ export function SessionAudio(): void {
     if (height > Scale(680n)) {
         height = Scale(680n);
     }
-    let frame = ResolvedModal({
-        session: State_settings_view.settings.session,
-        props: nativeInit<NativeModal.Props>({
+    let frame = <ResolvedModal
+        session={State_settings_view.settings.session}
+        props={{
             key: NativeLayout.KeyHash("inbe/practice/session-audio"),
             title: Locale("practice_background_music_label"),
             width: width,
@@ -1438,8 +1502,8 @@ export function SessionAudio(): void {
             strong_title: true,
             has_right_action: true,
             right_label: Locale("close_button")
-        }),
-        children: (frame: NativeModal.ModalFrameResult): void => {
+        }}
+        children={(frame: NativeModal.ModalFrameResult): void => {
             let bounds = frame.layout.content;
             let count = State_settings_view.settings.music_count;
             if (count < 0n) {
@@ -1475,15 +1539,15 @@ export function SessionAudio(): void {
                     content_height = content_height + Scale(28n);
                 }
             }
-            let scrolled = Scroll({
-                session: State_settings_view.settings.session,
-                props: nativeInit<NativeScroll.Props>({
+            let scrolled = <Scroll
+                session={State_settings_view.settings.session}
+                props={{
                     key: NativeLayout.KeyHash("inbe/practice/session-audio/scroll"),
                     bounds: bounds,
                     content_height: content_height,
                     scroll_offset: State_settings_view.settings.scroll
-                }),
-                children: (scrolled: NativeScroll.ScrollResult): void => {
+                }}
+                children={(scrolled: NativeScroll.ScrollResult): void => {
                     State_settings_view.settings.scroll = scrolled.scroll_offset;
                     let x = s32(scrolled.content.x);
                     let y = s32(scrolled.content.y);
@@ -1498,9 +1562,9 @@ export function SessionAudio(): void {
                         }
                         let selected = State_settings_view.settings.music_selection === index;
                         if (
-                            Button({
-                                session: State_settings_view.settings.session,
-                                props: nativeInit<NativeButton.Props>({
+                            <Button
+                                session={State_settings_view.settings.session}
+                                props={{
                                     key:
                                         NativeLayout.KeyHash("inbe/practice/session-audio/track") +
                                         u64(index),
@@ -1514,8 +1578,8 @@ export function SessionAudio(): void {
                                     emphasis: selected
                                         ? ButtonEmphasis.ButtonEmphasisFilled
                                         : ButtonEmphasis.ButtonEmphasisSoft
-                                })
-                            })
+                                }}
+                            />
                         ) {
                             Ask(PRACTICE_SETTINGS_MUSIC, index);
                         }
@@ -1527,9 +1591,9 @@ export function SessionAudio(): void {
                             !State_settings_view.settings.music_installed
                         ) {
                             if (
-                                Button({
-                                    session: State_settings_view.settings.session,
-                                    props: nativeInit<NativeButton.Props>({
+                                <Button
+                                    session={State_settings_view.settings.session}
+                                    props={{
                                         key: NativeLayout.KeyHash(
                                             "inbe/practice/session-audio/download"
                                         ),
@@ -1538,8 +1602,8 @@ export function SessionAudio(): void {
                                         disabled: State_settings_view.settings.music_downloading,
                                         tone: ButtonTone.ButtonToneAccent,
                                         emphasis: ButtonEmphasis.ButtonEmphasisSoft
-                                    })
-                                })
+                                    }}
+                                />
                             ) {
                                 Ask(PRACTICE_SETTINGS_MUSIC_DOWNLOAD, 0n);
                             }
@@ -1570,13 +1634,13 @@ export function SessionAudio(): void {
                             }}
                         />;
                     }
-                }
-            });
+                }}
+            />;
             if (!scrolled.opened) {
                 State_settings_view.settings.scroll = scrolled.scroll_offset;
             }
-        }
-    });
+        }}
+    />;
     if (frame.dismissed || frame.right_clicked) {
         Ask(PRACTICE_SETTINGS_BACK, 0n);
         return;
