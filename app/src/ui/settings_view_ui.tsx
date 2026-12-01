@@ -195,11 +195,17 @@ export function Duration(x: s32, width: s32, y: NativeRef<s32>): void {
     }
     nativeSet(y, nativeDeref(y) + Scale(108n));
     Label(Locale("meditation_extend_controls_label"), x, nativeDeref(y));
-    let extend: NativeToggle.Props = nativeInit<NativeToggle.Props>({
+    let extend: NativeToggle.Props = {
+        key: u64(0),
+        bounds: {x: float32(0), y: float32(0), width: float32(0), height: float32(0)},
+        id: s32(0),
+        class_name: s32(0),
         value: State_settings_view.settings.extend_controls,
+        label: "",
         off_label: Locale("toggle_off"),
-        on_label: Locale("toggle_on")
-    });
+        on_label: Locale("toggle_on"),
+        disabled: false
+    };
     let size = ToggleSize(State_settings_view.settings.session, extend);
     extend.bounds = {
         x: float32(x),
@@ -213,11 +219,17 @@ export function Duration(x: s32, width: s32, y: NativeRef<s32>): void {
     }
     nativeSet(y, nativeDeref(y) + Scale(84n));
     Label(Locale("meditation_overtime_label"), x, nativeDeref(y));
-    let overtime: NativeToggle.Props = nativeInit<NativeToggle.Props>({
+    let overtime: NativeToggle.Props = {
+        key: u64(0),
+        bounds: {x: float32(0), y: float32(0), width: float32(0), height: float32(0)},
+        id: s32(0),
+        class_name: s32(0),
         value: State_settings_view.settings.overtime_enabled,
+        label: "",
         off_label: Locale("toggle_off"),
-        on_label: Locale("toggle_on")
-    });
+        on_label: Locale("toggle_on"),
+        disabled: false
+    };
     let overtime_size = ToggleSize(State_settings_view.settings.session, overtime);
     overtime.bounds = {
         x: float32(x),
@@ -455,12 +467,17 @@ export function ToggleRow(
     row_height: s32
 ): NativeToggle.ToggleValueResult {
     Label(label, x, y);
-    let toggle: NativeToggle.Props = nativeInit<NativeToggle.Props>({
+    let toggle: NativeToggle.Props = {
+        key: u64(0),
+        bounds: {x: float32(0), y: float32(0), width: float32(0), height: float32(0)},
         id: id,
+        class_name: s32(0),
         value: value,
+        label: "",
         off_label: Locale("toggle_off"),
-        on_label: Locale("toggle_on")
-    });
+        on_label: Locale("toggle_on"),
+        disabled: false
+    };
     let size = ToggleSize(State_settings_view.settings.session, toggle);
     let toggle_height = size.y > float32(Scale(30n)) ? s32(size.y) : Scale(30n);
     toggle.bounds = Bounds(
@@ -480,7 +497,17 @@ export function WhmBreath(x: s32, width: s32, y: NativeRef<s32>): void {
     let inner_width = width - padding * 2n;
     let inner_y = nativeDeref(y) + padding;
     Label(Locale("breath_animation_label"), inner_x, inner_y);
-    let empty_image = nativeInit<NativeImage.Props>({});
+    let zero_points: [Vector2] = [{x: float32(0), y: float32(0)}];
+    let empty_image: NativeImage.Props = {asset_path: "", alt_text: "",
+        bounds: {x: float32(0), y: float32(0), width: float32(0), height: float32(0)},
+        source: {x: float32(0), y: float32(0), width: float32(0), height: float32(0)},
+        origin: {x: float32(0), y: float32(0)},
+        rotation: float32(0), fit: NativeImage.ImageFit.ImageFitStretch, class_name: s32(0), id: s32(0), radius: float32(0),
+        texture: {id: u32(0), width: s32(0), height: s32(0), mipmaps: s32(0), format: s32(0)},
+        tint: u32(0), key: u64(0), smooth: false,
+        mesh: {columns: s32(0), rows: s32(0), points: nativeSlice(zero_points, s32(0), s32(0))},
+        clip_polygon: nativeSlice(zero_points, s32(0), s32(0)),
+        preview_path: "", full_size: {x: float32(0), y: float32(0)}};
     let animations: [NativeDropdown.Option, NativeDropdown.Option] = [
         {
             key: 0n,
@@ -613,7 +640,17 @@ export function WhmOptions(x: s32, width: s32, y: NativeRef<s32>): void {
     inner_y = inner_y + Scale(88n);
     Label(Locale("whm_hold_reminder_label"), inner_x, inner_y);
     let seconds: [s32, s32, s32] = [0n, 30n, 60n];
-    let empty_image = nativeInit<NativeImage.Props>({});
+    let zero_points: [Vector2] = [{x: float32(0), y: float32(0)}];
+    let empty_image: NativeImage.Props = {asset_path: "", alt_text: "",
+        bounds: {x: float32(0), y: float32(0), width: float32(0), height: float32(0)},
+        source: {x: float32(0), y: float32(0), width: float32(0), height: float32(0)},
+        origin: {x: float32(0), y: float32(0)},
+        rotation: float32(0), fit: NativeImage.ImageFit.ImageFitStretch, class_name: s32(0), id: s32(0), radius: float32(0),
+        texture: {id: u32(0), width: s32(0), height: s32(0), mipmaps: s32(0), format: s32(0)},
+        tint: u32(0), key: u64(0), smooth: false,
+        mesh: {columns: s32(0), rows: s32(0), points: nativeSlice(zero_points, s32(0), s32(0))},
+        clip_polygon: nativeSlice(zero_points, s32(0), s32(0)),
+        preview_path: "", full_size: {x: float32(0), y: float32(0)}};
     let reminders: [NativeDropdown.Option, NativeDropdown.Option, NativeDropdown.Option] = [
         {
             key: 0n,
@@ -834,7 +871,17 @@ export function Music(x: s32, width: s32, y: NativeRef<s32>): void {
         count = SETTINGS_MUSIC_TRACK_MAX;
     }
     let options = NewOptions();
-    let empty_image = nativeInit<NativeImage.Props>({});
+    let zero_points: [Vector2] = [{x: float32(0), y: float32(0)}];
+    let empty_image: NativeImage.Props = {asset_path: "", alt_text: "",
+        bounds: {x: float32(0), y: float32(0), width: float32(0), height: float32(0)},
+        source: {x: float32(0), y: float32(0), width: float32(0), height: float32(0)},
+        origin: {x: float32(0), y: float32(0)},
+        rotation: float32(0), fit: NativeImage.ImageFit.ImageFitStretch, class_name: s32(0), id: s32(0), radius: float32(0),
+        texture: {id: u32(0), width: s32(0), height: s32(0), mipmaps: s32(0), format: s32(0)},
+        tint: u32(0), key: u64(0), smooth: false,
+        mesh: {columns: s32(0), rows: s32(0), points: nativeSlice(zero_points, s32(0), s32(0))},
+        clip_polygon: nativeSlice(zero_points, s32(0), s32(0)),
+        preview_path: "", full_size: {x: float32(0), y: float32(0)}};
     nativeSet(options, 0n, {
         key: 0n,
         label: Locale("audio_music_none_option"),
@@ -947,7 +994,17 @@ export function NarrationLanguages(x: s32, width: s32, y: NativeRef<s32>): void 
         return;
     }
     let options = NewOptionsSETTINGS_LANGUAGE_MAXNativeDropdownOption();
-    let empty_image = nativeInit<NativeImage.Props>({});
+    let zero_points: [Vector2] = [{x: float32(0), y: float32(0)}];
+    let empty_image: NativeImage.Props = {asset_path: "", alt_text: "",
+        bounds: {x: float32(0), y: float32(0), width: float32(0), height: float32(0)},
+        source: {x: float32(0), y: float32(0), width: float32(0), height: float32(0)},
+        origin: {x: float32(0), y: float32(0)},
+        rotation: float32(0), fit: NativeImage.ImageFit.ImageFitStretch, class_name: s32(0), id: s32(0), radius: float32(0),
+        texture: {id: u32(0), width: s32(0), height: s32(0), mipmaps: s32(0), format: s32(0)},
+        tint: u32(0), key: u64(0), smooth: false,
+        mesh: {columns: s32(0), rows: s32(0), points: nativeSlice(zero_points, s32(0), s32(0))},
+        clip_polygon: nativeSlice(zero_points, s32(0), s32(0)),
+        preview_path: "", full_size: {x: float32(0), y: float32(0)}};
     for (let index = s32(0n); index < count; index += s32(1)) {
         let language = ReadPracticeNarrationHost(index);
         let state = language.state;
@@ -1192,7 +1249,17 @@ export function Sun(x: s32, width: s32, y: NativeRef<s32>): void {
     />;
     nativeSet(y, nativeDeref(y) + (height + Scale(24n)));
     Label(Locale("sun_salutation_character_label"), x, nativeDeref(y));
-    let empty_image = nativeInit<NativeImage.Props>({});
+    let zero_points: [Vector2] = [{x: float32(0), y: float32(0)}];
+    let empty_image: NativeImage.Props = {asset_path: "", alt_text: "",
+        bounds: {x: float32(0), y: float32(0), width: float32(0), height: float32(0)},
+        source: {x: float32(0), y: float32(0), width: float32(0), height: float32(0)},
+        origin: {x: float32(0), y: float32(0)},
+        rotation: float32(0), fit: NativeImage.ImageFit.ImageFitStretch, class_name: s32(0), id: s32(0), radius: float32(0),
+        texture: {id: u32(0), width: s32(0), height: s32(0), mipmaps: s32(0), format: s32(0)},
+        tint: u32(0), key: u64(0), smooth: false,
+        mesh: {columns: s32(0), rows: s32(0), points: nativeSlice(zero_points, s32(0), s32(0))},
+        clip_polygon: nativeSlice(zero_points, s32(0), s32(0)),
+        preview_path: "", full_size: {x: float32(0), y: float32(0)}};
     let options: [NativeDropdown.Option, NativeDropdown.Option] = [
         {
             key: 0n,
