@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Pin Ziran a8a04f96, Kryon 34e7b715 and Apps 12bedb1b.
+
 - Pin shared packages for deterministic AVIF builds.
 
 - Preserve the existing breath session model identity for installed app packages.
