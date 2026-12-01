@@ -1,5 +1,6 @@
 import { Scroll } from "kryon/tsx/scroll";
 // Authored UI composition; native application state remains in results_view.zi.
+import * as NativeButton from "kryon/button";
 import * as NativeLayout from "kryon/layout";
 import * as NativeScroll from "kryon/scroll";
 import * as NativeText from "kryon/text";
@@ -264,13 +265,13 @@ export function MoodPicker(x: s32, y: s32, width: s32): void {
         if (
             Button({
                 session: State_results_view.results.session,
-                props: {
+                props: nativeInit<NativeButton.Props>({
                     bounds: Bounds(button_x, button_y, button_width, button_height),
                     id: 24800n + index,
                     tone: ButtonTone.ButtonToneNeutral,
                     emphasis: ButtonEmphasis.ButtonEmphasisSoft,
                     selected: selected
-                }
+                })
             })
         ) {
             State_results_view.results.action = PRACTICE_RESULTS_MOOD;
@@ -734,12 +735,12 @@ export function HabitOffer(x: s32, y: s32, width: s32): void {
     if (
         Button({
             session: State_results_view.results.session,
-            props: {
+            props: nativeInit<NativeButton.Props>({
                 bounds: Bounds(x + padding, button_y, button_width, Scale(40n)),
                 label: Locale("results_habit_not_now"),
                 tone: ButtonTone.ButtonToneNeutral,
                 emphasis: ButtonEmphasis.ButtonEmphasisSoft
-            }
+            })
         })
     ) {
         State_results_view.results.action = PRACTICE_RESULTS_SKIP_HABIT;
@@ -747,7 +748,7 @@ export function HabitOffer(x: s32, y: s32, width: s32): void {
     if (
         Button({
             session: State_results_view.results.session,
-            props: {
+            props: nativeInit<NativeButton.Props>({
                 bounds: Bounds(
                     x + padding + button_width + gap,
                     button_y,
@@ -757,7 +758,7 @@ export function HabitOffer(x: s32, y: s32, width: s32): void {
                 label: Locale("results_habit_add"),
                 tone: ButtonTone.ButtonToneAccent,
                 emphasis: ButtonEmphasis.ButtonEmphasisFilled
-            }
+            })
         })
     ) {
         State_results_view.results.action = PRACTICE_RESULTS_ADD_HABIT;
@@ -830,12 +831,12 @@ export function Results(): void {
     }
     let scrolled = Scroll({
         session: State_results_view.results.session,
-        props: {
+        props: nativeInit<NativeScroll.Props>({
             key: NativeLayout.KeyHash("inbe/screens/session_results/scroll/1"),
             bounds: Bounds(0n, 0n, State_results_view.results.view_width, button_y - Scale(12n)),
             content_height: ContentHeight(),
             scroll_offset: State_results_view.results.scroll
-        },
+        }),
         children: (scrolled: NativeScroll.ScrollResult): void => {
             State_results_view.results.scroll = scrolled.scroll_offset;
             Content(x, width, s32(scrolled.content.y), best, average);
@@ -849,12 +850,12 @@ export function Results(): void {
         if (
             Button({
                 session: State_results_view.results.session,
-                props: {
+                props: nativeInit<NativeButton.Props>({
                     bounds: Bounds(x, button_y, button_width, button_height),
                     label: Locale("discard_button"),
                     tone: ButtonTone.ButtonToneNeutral,
                     emphasis: ButtonEmphasis.ButtonEmphasisSoft
-                }
+                })
             })
         ) {
             State_results_view.results.action = PRACTICE_RESULTS_DISCARD;
@@ -862,7 +863,7 @@ export function Results(): void {
         if (
             Button({
                 session: State_results_view.results.session,
-                props: {
+                props: nativeInit<NativeButton.Props>({
                     bounds: Bounds(
                         x + button_width + gap,
                         button_y,
@@ -872,7 +873,7 @@ export function Results(): void {
                     label: Locale("done_button"),
                     tone: ButtonTone.ButtonToneAccent,
                     emphasis: ButtonEmphasis.ButtonEmphasisFilled
-                }
+                })
             })
         ) {
             State_results_view.results.action = PRACTICE_RESULTS_DONE;
@@ -880,12 +881,12 @@ export function Results(): void {
     } else if (
         Button({
             session: State_results_view.results.session,
-            props: {
+            props: nativeInit<NativeButton.Props>({
                 bounds: Bounds(x, button_y, width, button_height),
                 label: Locale("done_button"),
                 tone: ButtonTone.ButtonToneAccent,
                 emphasis: ButtonEmphasis.ButtonEmphasisFilled
-            }
+            })
         })
     ) {
         State_results_view.results.action = PRACTICE_RESULTS_DONE;

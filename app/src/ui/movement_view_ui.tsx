@@ -1,8 +1,11 @@
 import { Circle, Ring } from "kryon/tsx/shape";
 import { Scroll } from "kryon/tsx/scroll";
 // Authored UI composition; native application state remains in movement_view.zi.
+import * as NativeButton from "kryon/button";
+import * as NativeImage from "kryon/image";
 import * as NativeLayout from "kryon/layout";
 import * as NativeScroll from "kryon/scroll";
+import * as NativeSlider from "kryon/slider";
 import * as NativeSegmentedControl from "kryon/segmented_control";
 import * as NativeText from "kryon/text";
 import * as NativeToolbar from "kryon/toolbar";
@@ -66,28 +69,33 @@ export function Controls(): s32 {
         Locale("next_button")
     ];
     let sources: [Rectangle, Rectangle, Rectangle] = [
-        { x: 128n, y: 0n, width: 64n, height: 64n },
-        { x: State_movement_view.movement.paused ? 256.0 : 64.0, y: 192n, width: 64n, height: 64n },
-        { x: 128n, y: 64n, width: 64n, height: 64n }
+        { x: 128.0, y: 0.0, width: 64.0, height: 64.0 },
+        {
+            x: State_movement_view.movement.paused ? 256.0 : 64.0,
+            y: 192.0,
+            width: 64.0,
+            height: 64.0
+        },
+        { x: 128.0, y: 64.0, width: 64.0, height: 64.0 }
     ];
     for (let index = s32(0n); index <= 2n; index += s32(1)) {
         if (
             Button({
                 session: State_movement_view.movement.session,
-                props: {
+                props: nativeInit<NativeButton.Props>({
                     id: 83000n + index,
                     bounds: NativeToolbar.BottomIconRowButtonBoundsFor(layout, index),
                     label: nativeAt(labels, index),
                     icon_only: true,
-                    image: {
+                    image: nativeInit<NativeImage.Props>({
                         asset_path: "icons/ui.webp",
                         source: nativeAt(sources, index),
                         alt_text: nativeAt(labels, index)
-                    },
+                    }),
                     tone: ButtonTone.ButtonToneNeutral,
                     emphasis: ButtonEmphasis.ButtonEmphasisSoft,
                     disabled: index === 0n && !State_movement_view.movement.can_back
-                }
+                })
             })
         ) {
             State_movement_view.movement.action = index + 1n;
@@ -273,7 +281,7 @@ export function TaiChi(): void {
     }
     let seek = DiscreteSlider({
         session: State_movement_view.movement.session,
-        props: {
+        props: nativeInit<NativeSlider.DiscreteSliderProps>({
             key: NativeLayout.KeyHash("inbe/practices/tai_chi/progress"),
             bounds: Bounds(
                 (State_movement_view.movement.view_width - width) / 2n,
@@ -285,7 +293,7 @@ export function TaiChi(): void {
             min: 0n,
             max: State_movement_view.movement.length_ms / 1000n,
             value: State_movement_view.movement.elapsed_ms / 1000n
-        }
+        })
     });
     if (seek.changed) {
         State_movement_view.movement.action = PRACTICE_MOVEMENT_SEEK;
@@ -302,14 +310,22 @@ export function TaiChi(): void {
         NativeSegmentedControl.SegmentOption,
         NativeSegmentedControl.SegmentOption
     ] = [
-        { label: Locale("tai_chi_view_front") },
-        { label: Locale("tai_chi_view_back") },
-        { label: Locale("tai_chi_view_side") },
-        { label: Locale("tai_chi_view_angled") }
+        nativeInit<NativeSegmentedControl.SegmentOption>({
+            label: Locale("tai_chi_view_front")
+        }),
+        nativeInit<NativeSegmentedControl.SegmentOption>({
+            label: Locale("tai_chi_view_back")
+        }),
+        nativeInit<NativeSegmentedControl.SegmentOption>({
+            label: Locale("tai_chi_view_side")
+        }),
+        nativeInit<NativeSegmentedControl.SegmentOption>({
+            label: Locale("tai_chi_view_angled")
+        })
     ];
     let choice = SegmentedControl({
         session: State_movement_view.movement.session,
-        props: {
+        props: nativeInit<NativeSegmentedControl.Props>({
             key: NativeLayout.KeyHash("inbe/practices/tai_chi/angle"),
             bounds: Bounds(
                 (State_movement_view.movement.view_width - width) / 2n,
@@ -320,7 +336,7 @@ export function TaiChi(): void {
             height: Scale(40n),
             selected_index: State_movement_view.movement.view,
             has_selection: true
-        },
+        }),
         options: nativeSlice(options)
     });
     if (choice.changed) {
@@ -343,7 +359,7 @@ export function Pause(x: s32, y: s32, width: s32): void {
     if (
         Button({
             session: State_movement_view.movement.session,
-            props: {
+            props: nativeInit<NativeButton.Props>({
                 key: NativeLayout.KeyHash(
                     State_movement_view.movement.practice === s32(ExerciseType.EXERCISE_WORKOUT)
                         ? "workout/pause"
@@ -355,7 +371,7 @@ export function Pause(x: s32, y: s32, width: s32): void {
                 bounds: Bounds(x, y, width, Scale(48n)),
                 tone: ButtonTone.ButtonToneAccent,
                 emphasis: ButtonEmphasis.ButtonEmphasisSoft
-            }
+            })
         })
     ) {
         State_movement_view.movement.action = PRACTICE_MOVEMENT_PAUSE;
@@ -378,14 +394,14 @@ export function Astral(): void {
     if (State_movement_view.movement.length_ms > 0n) {
         let seek = DiscreteSlider({
             session: State_movement_view.movement.session,
-            props: {
+            props: nativeInit<NativeSlider.DiscreteSliderProps>({
                 key: NativeLayout.KeyHash("astral/progress"),
                 bounds: Bounds(pad, y, width, Scale(44n)),
                 semantic_label: Locale("practice_playback_position"),
                 min: 0n,
                 max: State_movement_view.movement.length_ms / 1000n,
                 value: State_movement_view.movement.elapsed_ms / 1000n
-            }
+            })
         });
         if (seek.changed) {
             State_movement_view.movement.action = PRACTICE_MOVEMENT_SEEK;
@@ -415,12 +431,12 @@ export function Astral(): void {
     );
     let scrolled = Scroll({
         session: State_movement_view.movement.session,
-        props: {
+        props: nativeInit<NativeScroll.Props>({
             key: NativeLayout.KeyHash("astral/guidance"),
             bounds: Bounds(pad, y, width, height),
             content_height: text_h,
             scroll_offset: State_movement_view.movement.scroll
-        },
+        }),
         children: (scrolled: NativeScroll.ScrollResult): void => {
             State_movement_view.movement.scroll = scrolled.scroll_offset;
             <Text
@@ -485,7 +501,7 @@ export function WorkoutProgress(x: s32, y: s32, width: s32): s32 {
         if (
             Button({
                 session: State_movement_view.movement.session,
-                props: {
+                props: nativeInit<NativeButton.Props>({
                     key: NativeLayout.KeyHash("workout/progress") + u64(index),
                     bounds: Bounds(left, top, cell, target),
                     label: name,
@@ -496,7 +512,7 @@ export function WorkoutProgress(x: s32, y: s32, width: s32): s32 {
                         State_movement_view.movement.phase === WORKOUT_PHASE_PREPARE,
                     tone: ButtonTone.ButtonToneAccent,
                     emphasis: ButtonEmphasis.ButtonEmphasisGhost
-                }
+                })
             })
         ) {
             State_movement_view.movement.action = PRACTICE_MOVEMENT_SEEK;
@@ -678,7 +694,7 @@ export function Workout(): void {
     let ring_r = Scale(44n);
     let lower_h = tip_h + Scale(16n) + ring_r * 2n + Scale(16n + 48n + 20n);
     let panel_top = content_top;
-    let stage: Rectangle = {};
+    let stage: Rectangle = nativeInit<Rectangle>({});
     if (wide) {
         stage = Bounds(
             pad,

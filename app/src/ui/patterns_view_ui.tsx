@@ -1,5 +1,6 @@
 // Authored UI composition; native application state remains in patterns_view.zi.
 import { Circle } from "kryon/tsx/shape";
+import * as NativeButton from "kryon/button";
 import * as NativeText from "kryon/text";
 import * as State_patterns_view from "patterns_view";
 import { ButtonEmphasis, ButtonTone } from "kryon/control_props";
@@ -44,7 +45,10 @@ export function CenteredLine(text: string, font: s32, x: s32, y: s32, ink_class:
 }
 
 export function PracticePatternsView(message: PracticeMessage): PracticeMessage {
-    State_patterns_view.patterns = ReadPracticePatternsHost();
+    nativeSet(
+        nativeRef(State_patterns_view.patterns),
+        ReadPracticePatternsHost()
+    );
     State_patterns_view.patterns.action = PRACTICE_PATTERNS_NONE;
     State_patterns_view.patterns.value = 0n;
     let center_x = State_patterns_view.patterns.center_x;
@@ -116,12 +120,12 @@ export function PracticePatternsView(message: PracticeMessage): PracticeMessage 
         if (
             Button({
                 session: State_patterns_view.patterns.session,
-                props: {
+                props: nativeInit<NativeButton.Props>({
                     bounds: bounds,
                     label: State_patterns_view.patterns.resume_label,
                     tone: ButtonTone.ButtonToneAccent,
                     emphasis: ButtonEmphasis.ButtonEmphasisFilled
-                }
+                })
             })
         ) {
             State_patterns_view.patterns.action = PRACTICE_PATTERNS_RESUME;
@@ -129,12 +133,12 @@ export function PracticePatternsView(message: PracticeMessage): PracticeMessage 
     } else if (
         Button({
             session: State_patterns_view.patterns.session,
-            props: {
+            props: nativeInit<NativeButton.Props>({
                 bounds: bounds,
                 label: State_patterns_view.patterns.pause_label,
                 tone: ButtonTone.ButtonToneNeutral,
                 emphasis: ButtonEmphasis.ButtonEmphasisSoft
-            }
+            })
         })
     ) {
         State_patterns_view.patterns.action = PRACTICE_PATTERNS_PAUSE;

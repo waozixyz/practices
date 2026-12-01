@@ -1,6 +1,7 @@
 import { Scroll } from "kryon/tsx/scroll";
 import { ResolvedModal } from "kryon/tsx/modal";
 // Authored UI composition; native application state remains in course_view.zi.
+import * as NativeButton from "kryon/button";
 import * as NativeImage from "kryon/image";
 import * as NativeLayout from "kryon/layout";
 import * as NativeModal from "kryon/modal";
@@ -55,7 +56,7 @@ export function LessonCard(
 ): void {
     let activated = Button({
         session: State_course_view.course.session,
-        props: {
+        props: nativeInit<NativeButton.Props>({
             key: NativeLayout.KeyHash("inbe/tai_chi/lesson") + u64(index),
             bounds: bounds,
             label: row.title,
@@ -64,7 +65,7 @@ export function LessonCard(
             selected: row.done,
             tone: ButtonTone.ButtonToneNeutral,
             emphasis: ButtonEmphasis.ButtonEmphasisSoft
-        }
+        })
     });
     let inset = float32(Scale(12n));
     let content: Rectangle = {
@@ -195,7 +196,7 @@ export function LessonCard(
 export function FoundationHeader(bounds: Rectangle): void {
     let activated = Button({
         session: State_course_view.course.session,
-        props: {
+        props: nativeInit<NativeButton.Props>({
             key: NativeLayout.KeyHash("inbe/tai_chi/foundations-toggle"),
             bounds: bounds,
             label: Locale("tai_chi_foundations"),
@@ -203,10 +204,13 @@ export function FoundationHeader(bounds: Rectangle): void {
             selected: State_course_view.foundations_open,
             tone: ButtonTone.ButtonToneNeutral,
             emphasis: ButtonEmphasis.ButtonEmphasisSoft
-        }
+        })
     });
     if (activated) {
-        State_course_view.foundations_open = !State_course_view.foundations_open;
+        nativeSet(
+            nativeRef(State_course_view.foundations_open),
+            !State_course_view.foundations_open
+        );
     }
     let inset = float32(Scale(12n));
     <Image
@@ -258,13 +262,16 @@ export function Lessons(bounds: Rectangle): void {
     let width = s32(bounds.width) - Scale(10n);
     let columns: s32 = width >= Scale(640n) ? 3n : 2n;
     let expanded = State_course_view.foundations_open;
-    State_course_view.lesson_total = 0n;
+    nativeSet(nativeRef(State_course_view.lesson_total), 0n);
     let foundation_count: s32 = s32(0n);
     for (let index = s32(0n); index < State_course_view.course.lesson_count; index += s32(1)) {
         if (nativeAt(State_course_view.course_lessons, index).kind === PRACTICE_COURSE_FOUNDATION) {
             nativeSet(State_course_view.lesson_indices, State_course_view.lesson_total, index);
             nativeSet(State_course_view.lesson_artwork_indices, index, 8n + foundation_count);
-            State_course_view.lesson_total = State_course_view.lesson_total + 1n;
+            nativeSet(
+                nativeRef(State_course_view.lesson_total),
+                State_course_view.lesson_total + 1n
+            );
             foundation_count = foundation_count + 1n;
         }
     }
@@ -275,7 +282,10 @@ export function Lessons(bounds: Rectangle): void {
         if (row.kind === PRACTICE_COURSE_LESSON) {
             nativeSet(State_course_view.lesson_indices, State_course_view.lesson_total, index);
             nativeSet(State_course_view.lesson_artwork_indices, index, artwork);
-            State_course_view.lesson_total = State_course_view.lesson_total + 1n;
+            nativeSet(
+                nativeRef(State_course_view.lesson_total),
+                State_course_view.lesson_total + 1n
+            );
             artwork = artwork + 1n;
         } else if (row.kind === PRACTICE_COURSE_FULL) {
             full = index;
@@ -284,7 +294,10 @@ export function Lessons(bounds: Rectangle): void {
     if (full >= 0n) {
         nativeSet(State_course_view.lesson_indices, State_course_view.lesson_total, full);
         nativeSet(State_course_view.lesson_artwork_indices, full, 7n);
-        State_course_view.lesson_total = State_course_view.lesson_total + 1n;
+        nativeSet(
+            nativeRef(State_course_view.lesson_total),
+            State_course_view.lesson_total + 1n
+        );
     }
     let header_h = Scale(96n);
     let heading_h =
@@ -310,12 +323,12 @@ export function Lessons(bounds: Rectangle): void {
     );
     let scrolled = Scroll({
         session: State_course_view.course.session,
-        props: {
+        props: nativeInit<NativeScroll.Props>({
             key: NativeLayout.KeyHash("inbe/tai_chi/lessons"),
             bounds: bounds,
             content_height: content_height,
             scroll_offset: State_course_view.course.lesson_scroll
-        },
+        }),
         children: (scrolled: NativeScroll.ScrollResult): void => {
             State_course_view.course.lesson_scroll = scrolled.scroll_offset;
 
@@ -354,7 +367,7 @@ export function Foundations(bounds: Rectangle): void {
     if (
         Button({
             session: State_course_view.course.session,
-            props: {
+            props: nativeInit<NativeButton.Props>({
                 key: NativeLayout.KeyHash("inbe/tai_chi/back"),
                 bounds: {
                     x: bounds.x,
@@ -365,7 +378,7 @@ export function Foundations(bounds: Rectangle): void {
                 label: Locale("back_button"),
                 tone: ButtonTone.ButtonToneNeutral,
                 emphasis: ButtonEmphasis.ButtonEmphasisSoft
-            }
+            })
         })
     ) {
         State_course_view.course.lesson = -1n;
@@ -383,12 +396,12 @@ export function Foundations(bounds: Rectangle): void {
     let content_h = picture_h + gap + summary_h + gap + row.count * (Scale(64n) + gap);
     let scrolled = Scroll({
         session: State_course_view.course.session,
-        props: {
+        props: nativeInit<NativeScroll.Props>({
             key: NativeLayout.KeyHash("inbe/tai_chi/foundation-list"),
             bounds: bounds,
             content_height: content_h,
             scroll_offset: State_course_view.course.item_scroll
-        },
+        }),
         children: (scrolled: NativeScroll.ScrollResult): void => {
             State_course_view.course.item_scroll = scrolled.scroll_offset;
 
@@ -447,7 +460,7 @@ export function Foundations(bounds: Rectangle): void {
                     if (
                         Button({
                             session: State_course_view.course.session,
-                            props: {
+                            props: nativeInit<NativeButton.Props>({
                                 key: NativeLayout.KeyHash("inbe/tai_chi/foundation") + u64(item),
                                 bounds: {
                                     x: scrolled.content.x,
@@ -461,7 +474,7 @@ export function Foundations(bounds: Rectangle): void {
                                 content_alignment: ContentAlignment.ContentAlignmentStart,
                                 tone: ButtonTone.ButtonToneNeutral,
                                 emphasis: ButtonEmphasis.ButtonEmphasisSoft
-                            }
+                            })
                         })
                     ) {
                         Play(item);
@@ -492,7 +505,7 @@ export function Course(): void {
             : nativeAt(State_course_view.course_lessons, State_course_view.course.lesson).title;
     let frame = ResolvedModal({
         session: State_course_view.course.session,
-        props: {
+        props: nativeInit<NativeModal.Props>({
             key: NativeLayout.KeyHash("inbe/tai_chi/modal"),
             title: title,
             width: width,
@@ -503,7 +516,7 @@ export function Course(): void {
             dismiss_on_outside: true,
             has_right_action: true,
             right_label: Locale("close_button")
-        },
+        }),
         children: (frame: NativeModal.ModalFrameResult): void => {
             let bounds = frame.layout.content;
             if (State_course_view.course.lesson < 0n) {

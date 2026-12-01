@@ -1,5 +1,6 @@
 // Authored UI composition; native application state remains in meditation_view.zi.
 import { Circle } from "kryon/tsx/shape";
+import * as NativeButton from "kryon/button";
 import * as NativeText from "kryon/text";
 import * as State_meditation_view from "meditation_view";
 import { ButtonEmphasis, ButtonTone } from "kryon/control_props";
@@ -36,12 +37,12 @@ export function ExtendControls(y: s32): void {
             if (
                 Button({
                     session: State_meditation_view.meditation.session,
-                    props: {
+                    props: nativeInit<NativeButton.Props>({
                         bounds: Bounds(x + index * (width + gap), y, width, height),
                         label: nativeAt(labels, index),
                         tone: ButtonTone.ButtonToneNeutral,
                         emphasis: ButtonEmphasis.ButtonEmphasisSoft
-                    }
+                    })
                 })
             ) {
                 State_meditation_view.meditation.action = PRACTICE_MEDITATION_EXTEND;
@@ -57,7 +58,7 @@ export function ExtendControls(y: s32): void {
     if (
         Button({
             session: State_meditation_view.meditation.session,
-            props: {
+            props: nativeInit<NativeButton.Props>({
                 bounds: Bounds(
                     RowX(State_meditation_view.meditation.center_x, finish_width),
                     finish_y,
@@ -67,7 +68,7 @@ export function ExtendControls(y: s32): void {
                 label: State_meditation_view.meditation.finish_label,
                 tone: ButtonTone.ButtonToneAccent,
                 emphasis: ButtonEmphasis.ButtonEmphasisFilled
-            }
+            })
         })
     ) {
         State_meditation_view.meditation.action = PRACTICE_MEDITATION_FINISH;
@@ -75,7 +76,10 @@ export function ExtendControls(y: s32): void {
 }
 
 export function PracticeMeditationView(message: PracticeMessage): PracticeMessage {
-    State_meditation_view.meditation = ReadPracticeMeditationHost();
+    nativeSet(
+        nativeRef(State_meditation_view.meditation),
+        ReadPracticeMeditationHost()
+    );
     State_meditation_view.meditation.action = PRACTICE_MEDITATION_NONE;
     State_meditation_view.meditation.value = 0n;
     let radius = Scale(86n);
