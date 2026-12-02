@@ -8,7 +8,7 @@ links = ["EGL", "GLESv2", "GLX", "X11", "z", "m", "pthread"]
 
 [toolchain]
 git = "https://git.waozi.xyz/ziranlang/ziran.git"
-ref = "a8a04f96106702245439e7088be59e61fac9d5b6"
+ref = "f8e7d9c86bead3a0f778bbff5c2b4b15fc5227f1"
 
 [dependencies.kryon]
 git = "https://git.waozi.xyz/kryonlabs/kryon.git"
@@ -16,7 +16,7 @@ ref = "e90355f1a203c4295244e6f4c385759d0aadd91f"
 
 [dependencies.apps]
 git = "https://git.waozi.xyz/waozi/apps.git"
-ref = "b2500fdc16f4b3c43f069a8bde422fe3c28cb625"
+ref = "fa1d41bfe0618a170aaed0d5a5c13ef2a697849c"
 
 [exports]
 figure_math = "figure/figure_math.zi"
