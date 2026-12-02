@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Align the checked toolchain with Kryon’s clipboard lifetime fix.
+
 - Align the Apps dependency with its typed launcher pointer and nullability fixes (`d234ddd8`).
 
 - Use the corrected Kryon Android exports and the corresponding Apps pin.
