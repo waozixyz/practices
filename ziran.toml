@@ -16,7 +16,7 @@ ref = "e90355f1a203c4295244e6f4c385759d0aadd91f"
 
 [dependencies.apps]
 git = "https://git.waozi.xyz/waozi/apps.git"
-ref = "fa1d41bfe0618a170aaed0d5a5c13ef2a697849c"
+ref = "d234ddd8814ff55bea6ef2c8f7f34e3bc0d10469"
 
 [exports]
 figure_math = "figure/figure_math.zi"

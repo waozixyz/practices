@@ -83,12 +83,12 @@
       "url": "https://git.waozi.xyz/kryonlabs/kryon.git"
     },
     {
-      "commit": "fa1d41bfe0618a170aaed0d5a5c13ef2a697849c",
+      "commit": "d234ddd8814ff55bea6ef2c8f7f34e3bc0d10469",
       "dependencies": {"crypto": "waozi_xyz_ziranlang_crypto_b650c1444b99", "kryon": "waozi_xyz_kryonlabs_kryon_e90355f1a203", "mesh_client": "waozi_xyz_ziranlang_mesh_client_490dd3045692"},
       "dependency_refs": {"crypto": "b650c1444b99a672d78b5c1a54f7026b345c1dfe", "kryon": "e90355f1a203c4295244e6f4c385759d0aadd91f", "mesh_client": "490dd3045692711d9cf9dbcd469078f470f4c6d6"},
-      "id": "waozi_xyz_waozi_apps_fa1d41bfe061",
+      "id": "waozi_xyz_waozi_apps_d234ddd8814f",
       "name": "Apps",
-      "ref": "fa1d41bfe0618a170aaed0d5a5c13ef2a697849c",
+      "ref": "d234ddd8814ff55bea6ef2c8f7f34e3bc0d10469",
       "url": "https://git.waozi.xyz/waozi/apps.git"
     },
     {
@@ -163,8 +163,8 @@
     }
   ],
   "root": {
-    "dependencies": {"apps": "waozi_xyz_waozi_apps_fa1d41bfe061", "kryon": "waozi_xyz_kryonlabs_kryon_e90355f1a203"},
-    "dependency_refs": {"apps": "fa1d41bfe0618a170aaed0d5a5c13ef2a697849c", "kryon": "e90355f1a203c4295244e6f4c385759d0aadd91f"},
+    "dependencies": {"apps": "waozi_xyz_waozi_apps_d234ddd8814f", "kryon": "waozi_xyz_kryonlabs_kryon_e90355f1a203"},
+    "dependency_refs": {"apps": "d234ddd8814ff55bea6ef2c8f7f34e3bc0d10469", "kryon": "e90355f1a203c4295244e6f4c385759d0aadd91f"},
     "name": "practices"
   },
   "toolchain": {

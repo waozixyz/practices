@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Align the Apps dependency with its typed launcher pointer and nullability fixes (`d234ddd8`).
+
 - Use the corrected Kryon Android exports and the corresponding Apps pin.
 
 - Pin Ziran a8a04f96, Kryon 34e7b715 and Apps 12bedb1b.
